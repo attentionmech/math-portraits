@@ -91,3 +91,25 @@ $z_3 = (c^2 + c)^2 + c = c(c^3 + 2c^2 + c + 1)$. Writing $f(c) = c^3 + 2c^2 + c 
 ::: hint h4-5
 $(2\cos\theta)^2 - 2 = 4\cos^2\theta - 2 = 2\cos 2\theta$. So the dynamics on $[-2, 2]$ is "double the angle". After $n$ steps the angle is $2^n\theta$. Write $\theta/\pi$ in binary: each step shifts the binary digits one place. The orbit settles only if those digits eventually repeat, which happens for rational $\theta/\pi$, and almost every number has no such pattern. Points outside $[-2, 2]$ escape: try $x = 2\cosh t$.
 :::
+
+## Chapter 5 · Quaternions and the 3-Sphere
+
+::: hint h5-1
+$(1 + 2i)(3j - k) = 3j - k + 6ij - 2ik = 3j - k + 6k + 2j = 5j + 5k$, with length $\sqrt{50} = \sqrt5 \cdot \sqrt{10}$. In the other order: $3j + 6ji - k - 2ki = 3j - 6k - k - 2j = j - 7k$. That's a different answer with the same length.
+:::
+
+::: hint h5-2
+A square leaves remainder 0, 1 or 4 when divided by 8 (check $0^2, 1^2, \dots, 7^2$). Adding three of these can give remainders 0, 1, 2, 3, 4, 5 or 6, but never 7.
+:::
+
+::: hint h5-3
+$q = \cos 45° + \sin 45°\,k = (1 + k)/\sqrt2$, with $\bar q = (1 - k)/\sqrt2$. Then $q\,i\,\bar q = \tfrac12(1 + k)\,i\,(1 - k) = \tfrac12(i + j)(1 - k) = \tfrac12(i + j + j - i) = j$. In the same way $q\,j\,\bar q = -i$.
+:::
+
+::: hint h5-4
+Write $q = \cos\alpha + \sin\alpha\,u$ with $u^2 = -1$. Then $u$ behaves exactly like $i$ in the complex numbers, so $q^n = \cos n\alpha + \sin n\alpha\,u$. The layers have $\alpha = 0°, 36°, 60°, 72°, 90°, 108°, 120°, 144°, 180°$, which give orders $1, 10, 6, 5, 4, 10, 3, 5, 2$.
+:::
+
+::: hint h5-5
+If $q\,i\,\bar q = q'\,i\,\bar q'$, multiply on the left by $\bar q$ and on the right by $q$: $i = r\,i\,\bar r$ with $r = \bar q q'$. So $ri = ir$. Write $r = a + bi + cj + dk$ and compare $ri$ with $ir$: the $j$ and $k$ parts force $c = d = 0$. So $r = a + bi$ with $a^2 + b^2 = 1$, which is $\cos t + i\sin t$.
+:::

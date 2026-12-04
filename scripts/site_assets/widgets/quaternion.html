@@ -1,0 +1,73 @@
+<div class="widget" id="w-quat">
+  <div class="wbar"><span class="wtitle">Playground · a turn and its quaternion</span>
+    <button data-ax="0,0,1" aria-pressed="true">vertical axis</button><button data-ax="1,0,0">left–right axis</button><button data-ax="1,1,1">diagonal axis</button>
+    <button data-play>play</button></div>
+  <canvas width="900" height="420" aria-label="A cube turned about an axis, and the quaternion describing the turn"></canvas>
+  <div style="padding:.2rem 1rem .4rem"><input type="range" min="0" max="720" step="1" value="0" aria-label="turn angle in degrees" style="width:100%"></div>
+  <div class="wfoot" data-status></div>
+</div>
+<script>
+(function () {
+  const W = document.getElementById('w-quat'), cv = W.querySelector('canvas'), g = cv.getContext('2d');
+  const slider = W.querySelector('input'), status = W.querySelector('[data-status]');
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+  let axis = [0, 0, 1], playing = false;
+  const nrm = a => { const l = Math.hypot(...a); return a.map(x => x / l); };
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const qmul = (p, q) => [p[0]*q[0]-p[1]*q[1]-p[2]*q[2]-p[3]*q[3], p[0]*q[1]+p[1]*q[0]+p[2]*q[3]-p[3]*q[2],
+                          p[0]*q[2]-p[1]*q[3]+p[2]*q[0]+p[3]*q[1], p[0]*q[3]+p[1]*q[2]-p[2]*q[1]+p[3]*q[0]];
+  const rot = (q, v) => qmul(qmul(q, [0, ...v]), [q[0], -q[1], -q[2], -q[3]]).slice(1);
+  // camera
+  const az = -60 * Math.PI / 180, el = 22 * Math.PI / 180;
+  const D = [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)];
+  const Rt = nrm([-D[1], D[0], 0]), Up = [D[1] * Rt[2] - D[2] * Rt[1], D[2] * Rt[0] - D[0] * Rt[2], D[0] * Rt[1] - D[1] * Rt[0]];
+  const L = nrm([-0.45 * Rt[0] + 0.75 * Up[0] + 0.6 * D[0], -0.45 * Rt[1] + 0.75 * Up[1] + 0.6 * D[1], -0.45 * Rt[2] + 0.75 * Up[2] + 0.6 * D[2]]);
+  const V = []; for (const a of [-1, 1]) for (const b of [-1, 1]) for (const c of [-1, 1]) V.push([a, b, c]);
+  const F = [[0, 1, 3, 2, [-1, 0, 0]], [4, 6, 7, 5, [1, 0, 0]], [0, 4, 5, 1, [0, -1, 0]], [2, 3, 7, 6, [0, 1, 0]], [0, 2, 6, 4, [0, 0, -1]], [1, 5, 7, 3, [0, 0, 1]]];
+  const FCOL = ['faint', 'teal', 'faint', 'gold', 'faint', 'coral'];
+  function hexmix(h, t) { h = h.replace('#', ''); const c = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+    return `rgb(${c.map(x => Math.round(t > 0 ? x + (255 - x) * t : x * (1 + t))).join(',')})`; }
+  function draw() {
+    const w = cv.width, h = cv.height, th = +slider.value * Math.PI / 180;
+    const q = [Math.cos(th / 2), ...axis.map(x => x * Math.sin(th / 2))];
+    g.clearRect(0, 0, w, h);
+    // left: cube
+    const s = h * 0.2, cx = w * 0.27, cy = h * 0.5;
+    const P = V.map(v => rot(q, v)), pr = p => [cx + s * dot(p, Rt), cy - s * dot(p, Up)];
+    // axis line
+    const a0 = pr(axis.map(x => -2.2 * x)), a1 = pr(axis.map(x => 2.2 * x));
+    g.strokeStyle = css('muted'); g.setLineDash([5, 5]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(...a0); g.lineTo(...a1); g.stroke(); g.setLineDash([]);
+    const vis = F.map((f, i) => ({ f, i, n: rot(q, f[4]) })).filter(o => dot(o.n, D) > 1e-6)
+      .sort((a, b) => dot(a.f.slice(0, 4).map(k => P[k]).reduce((s, p) => [s[0] + p[0], s[1] + p[1], s[2] + p[2]]), D) - dot(b.f.slice(0, 4).map(k => P[k]).reduce((s, p) => [s[0] + p[0], s[1] + p[1], s[2] + p[2]]), D));
+    for (const o of vis) {
+      g.beginPath(); o.f.slice(0, 4).forEach((k, j) => { const [x, y] = pr(P[k]); j ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath();
+      const lam = dot(o.n, L) - 0.3; g.fillStyle = hexmix(css(FCOL[o.i]) || '#cccccc', lam > 0 ? Math.min(.6, lam * .75) : Math.max(-.55, lam * .45));
+      g.fill(); g.strokeStyle = css('ink'); g.lineWidth = 1.5; g.stroke();
+    }
+    // right: the circle of quaternions cos(t/2) + sin(t/2) u
+    const R = h * 0.33, qx = w * 0.72, qy = h * 0.5;
+    g.strokeStyle = css('faint'); g.lineWidth = 2; g.beginPath(); g.arc(qx, qy, R, 0, 2 * Math.PI); g.stroke();
+    g.strokeStyle = css('indigo'); g.lineWidth = 4; g.beginPath(); g.arc(qx, qy, R, 0, -th / 2, true); g.stroke();
+    const px = qx + R * Math.cos(th / 2), py = qy - R * Math.sin(th / 2);
+    g.fillStyle = css('coral'); g.beginPath(); g.arc(px, py, 9, 0, 2 * Math.PI); g.fill();
+    g.fillStyle = css('ink'); g.font = `italic ${Math.round(h / 22)}px Newsreader, Georgia, serif`; g.textAlign = 'left';
+    g.fillText('q = 1', qx + R + 12, qy + 6); g.textAlign = 'right'; g.fillText('q = −1', qx - R - 12, qy + 6);
+    g.textAlign = 'center'; g.fillText('q = u', qx, qy - R - 12); g.fillText('q = −u', qx, qy + R + 24);
+    g.font = `${Math.round(h / 26)}px Inter, Helvetica, sans-serif`; g.fillStyle = css('muted');
+    g.fillText('the cube', cx, h - 12); g.fillText('its quaternion', qx, h - 12);
+    const deg = +slider.value, f = x => (Math.abs(x) < 5e-4 ? 0 : x).toFixed(3).replace('-', '−');
+    status.textContent = `Turned by ${deg}°.  q = cos(${deg / 2}°) + sin(${deg / 2}°)·u = ${f(q[0])} + ${f(Math.sin(th / 2))}·u.  ` +
+      (deg === 360 ? 'The cube is back where it started, but q = −1, not 1.' :
+       deg === 720 ? 'Two full turns: now q = 1 again.' : deg === 0 ? 'Drag the slider: the cube turns at full speed, its quaternion at half speed.' : '');
+  }
+  function fit() { const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.width * 0.46 * dpr); draw(); }
+  slider.addEventListener('input', draw);
+  W.querySelectorAll('button[data-ax]').forEach(b => b.onclick = () => { axis = nrm(b.dataset.ax.split(',').map(Number));
+    W.querySelectorAll('button[data-ax]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+  const pb = W.querySelector('[data-play]');
+  pb.onclick = () => { playing = !playing; pb.textContent = playing ? 'pause' : 'play'; if (playing && +slider.value >= 720) slider.value = 0; };
+  (function loop() { if (playing) { slider.value = (+slider.value + 2) % 722; if (+slider.value >= 720) { slider.value = 720; playing = false; pb.textContent = 'play'; } draw(); } requestAnimationFrame(loop); })();
+  addEventListener('resize', fit); document.addEventListener('themechange', draw); fit();
+})();
+</script>

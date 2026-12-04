@@ -6,7 +6,7 @@ subtitle: sixty ways to leave a die exactly as you found it
 ---
 
 ::: scene
-Theo rolls a twenty-sided die across the café table. It lands on 17. Nobody cares about the 17.
+Theo rolls a twenty-sided die across the café table. It lands on 17. Nobody cares about the 17. Beside Mira, Scooby opens a notebook. Scooby's habit is to stay quiet while an idea is being found, and then to say it back plainly once it has settled.
 :::
 
 ## I · Why only five?
@@ -67,6 +67,8 @@ Check one edge of the icosahedron. Show that the corners $(0,1,\varphi)$ and $(1
 
 **Theo:** And the dodecahedron we'll get for free in a moment. So all five exist.
 
+**Scooby:** Here's the whole argument as a budget. Every corner has less than 360° to spend, and at least three faces must meet there. Each face spends its corner angle: a triangle costs 60°, a square 90°, a pentagon 108°, a hexagon 120°. Three hexagons already use up the whole 360°, and bigger polygons cost more still. The only ways to stay under budget are 3, 4 or 5 triangles, 3 squares, or 3 pentagons. The budget proves "at most five". The coordinates prove "at least five". Together: exactly five.
+
 ::: figure ch01-five-solids.svg
 The five Platonic solids, drawn from the coordinates in the text. Each is determined, up to size, by the kind of face and the number of faces meeting at each corner (a fact we take on trust).
 :::
@@ -107,6 +109,8 @@ The **dual** of a solid has a corner at the centre of each face of the original.
 
 **Theo:** The dual of the icosahedron is the dodecahedron, which is the "for free" I promised. And the tetrahedron's dual is another tetrahedron. So the five solids are really three families: tetrahedron, cube–octahedron, icosahedron–dodecahedron. Keep that number in mind. *Three.*
 
+**Scooby:** Duality is a swap of roles. Corners become faces, faces become corners, and each edge is crossed by its partner edge. Anything that moves a solid onto itself also moves its face centres onto each other, so a solid and its dual have exactly the same symmetries. That's why five solids tell only three symmetry stories.
+
 ## II · Sixty ways to do nothing
 
 **Theo:** Back to the die. Forget the numbers painted on it. Imagine a blank one. I close my eyes, you pick it up, turn it somehow and put it back so it fills exactly the same space. I open my eyes. Can I tell you did anything?
@@ -136,6 +140,8 @@ Fix one thing, say a face. Its **orbit** is every place the symmetries can send 
 :::
 
 **Theo:** The places a face can be sent to form its **orbit**. The symmetries that keep it in place form its **stabiliser**. Number of symmetries = size of orbit × size of stabiliser.
+
+**Scooby:** Think of putting a book back on a shelf. First choose the slot, then choose which way round it faces. The number of ways is slots × ways round. For the die, the "slot" is where the bottom face ends up and the "way round" is the spin. It works because a rigid object is completely pinned down once one face is pinned down, so nothing is counted twice and nothing is missed.
 
 ::: compute
 Count the same 60 rotations again by fixing something else. A **corner**: 12 corners, and 5 triangles meet at each, so a corner can be spun in 5 ways. An **edge**: 30 edges, and an edge can be flipped end over end. Then do the other four solids.
@@ -192,6 +198,8 @@ Two quarter turns of a cube, done in the two possible orders. The top face start
 
 **Theo:** Strange, and true. I checked it by computer, and Exercise 1.2 asks you to check it by hand by following the eight corners. Two 90° turns about perpendicular axes compose to a 120° turn about a diagonal. Rotations in three dimensions don't commute, and that's not a defect: it's where all the interesting structure comes from.
 
+**Scooby:** So a group is just a collection of reversible moves that can be chained together. What the moves are made of doesn't matter; how they combine does. And the combining can depend on the order, like getting dressed: socks then shoes is not shoes then socks. Ordinary numbers hide this, because $3 + 5 = 5 + 3$. Rotations don't hide it.
+
 ## III · Who is this group?
 
 **Sam:** Fine. Sixty moves, they combine, they don't commute. Is this group something anyone has met before, or is it just its own thing?
@@ -225,6 +233,8 @@ Two quarter turns of a cube, done in the two possible orders. The top face start
 **Theo:** So?
 
 **Mira:** So every swap flips the count between even and odd. Start from $1\,2\,3\,4$ with zero out-of-order pairs, which is even. After an even number of swaps the count is even, after an odd number it's odd. Since the count only depends on the final arrangement, a shuffle can't be both. "Even" is a genuine property.
+
+**Scooby:** The out-of-order count is like a light switch that every swap flicks. Whichever two things you swap, its parity flips: even becomes odd, odd becomes even. Start from the tidy order with the switch "off" (zero, even). Then the final position of the switch tells you whether you used an odd or an even number of swaps, whatever route you took. That's why "even shuffle" means something.
 
 ::: note Toolbox · permutations
 A shuffle of $n$ things is a **permutation**. All of them together form the **symmetric group** $S_n$, of order $n!$. A permutation is **even** or **odd** according to whether it is built from an even or an odd number of swaps. That's well-defined, by the out-of-order count. The even ones form the **alternating group** $A_n$, of order $n!/2$.
@@ -265,6 +275,8 @@ The fifteen 2-fold axes of the icosahedron split into five triples of mutually p
 **Theo:** Check those counts directly, as shuffles. How many 5-cycles are there among five things?
 
 **Mira:** Put thing 1 first; the other four can follow in any order: $4! = 24$. Three-cycles: choose which three things move, $\binom{5}{3} = 10$, times 2 directions, so 20. Double swaps: choose the one that stays, 5 ways, then split the other four into two pairs, 3 ways, so 15. Yes: $1 + 24 + 20 + 15 = 60$, on both sides.
+
+**Scooby:** Step back for a moment. A die doesn't *look* like five things being shuffled. But every one of its 60 turns rearranges the five hidden frames, different turns rearrange them differently, and the rearrangements are exactly the even ones. So "the turns of the icosahedron" and "the even shuffles of five things" are one group in two costumes. The matching counts, 24, 20 and 15, are the costumes fitting perfectly. That's what an isomorphism is: the same pattern of combining, carried by different objects.
 
 ## IV · Every finite way to turn a ball
 
@@ -309,6 +321,8 @@ The equation shows that a finite rotation group must have the *pole pattern* of 
 **Theo:** Have you?
 
 **Mira:** At the start! The corner condition: $q$ faces, each a $p$-gon, with $q\,(180° - 360°/p) < 360°$. Divide by $360°\,q$: $\tfrac12 - \tfrac1p < \tfrac1q$. That's $\tfrac12 + \tfrac1p + \tfrac1q > 1$. The *same* inequality, coming from completely different questions: one about angles, one about counting fixed points.
+
+**Scooby:** Here's why the same inequality turns up twice. Both times, something has to fit around a point of the sphere without running out of room. For the solids, the faces at a corner must leave a gap. For the rotation groups, the turns about the three kinds of pole must fit together into a finite tiling of the sphere, as in Figure 1.7. "$\tfrac1p + \tfrac1q + \tfrac1r > 1$" is the arithmetic of not running out of room. It has only one infinite family of solutions, the dihedral ones, and exactly three exceptions: tetrahedron, cube, icosahedron.
 
 **Theo:** And the triple says exactly what you'd hope. In the icosahedral group, the three orbits of poles are the 12 corners with $n = 5$, the 20 face centres with $n = 3$, and the 30 edge midpoints with $n = 2$. Here's one more picture of it.
 

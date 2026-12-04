@@ -6,7 +6,7 @@ subtitle: the torus, the Möbius strip and the Klein bottle
 ---
 
 ::: scene
-Mira is playing an old arcade game on her phone. A small triangular ship drifts off the right-hand edge of the screen and, without any fuss, drifts back in from the left.
+Mira is playing an old arcade game on her phone. A small triangular ship drifts off the right-hand edge of the screen and, without any fuss, drifts back in from the left. Scooby watches over her shoulder, notebook open as usual.
 :::
 
 ## I · What shape is a video game?
@@ -39,6 +39,8 @@ A straight path on the wrap-around screen (left) and the same path on the doughn
 
 **Theo:** Those are facts about how the world *connects*. They don't change if the world is stretched or bent, provided nothing is torn and nothing new is glued. The flat screen and the round doughnut connect up in exactly the same way. That kind of "sameness" is what **topology** studies. Distances and angles do differ between the two, and Sam's flatness will matter later in this chapter. But first, connections only.
 
+**Scooby:** So there are two ways to describe a world. Geometry asks how far, and at what angle. Topology asks only what is connected to what: which ways you can walk, and where you end up. The ship can't tell the flat screen from the doughnut by walking around, so as far as topology is concerned they are the same place.
+
 ::: note Toolbox · same shape
 Two shapes are **topologically the same** (the word is **homeomorphic**) if one can be deformed into the other by stretching and bending, with no tearing and no gluing. More precisely: there is a one-to-one correspondence between their points that is continuous in both directions, so nearby points stay nearby.
 :::
@@ -52,6 +54,8 @@ Two shapes are **topologically the same** (the word is **homeomorphic**) if one 
 **Theo:** And four quarters make?
 
 **Mira:** A whole disc. Four right angles, 360°. So the corner is a perfectly ordinary point, with no gap at all.
+
+**Scooby:** The gluing instructions do all the work. On its own, the square has edges and corners. Once the edges are matched up, no point is special any more: wherever you stand, the area right around you is a small piece of flat floor. That's what it means to be a surface.
 
 ::: note Toolbox · surface
 A **surface** is a space where every point has a small neighbourhood that looks like a piece of the plane: a little disc. A surface with no edge that doesn't go on forever is a **closed surface**. Sphere and torus are closed. A disc, a cylinder or a Möbius strip has a **boundary**: edge points, whose neighbourhoods look like half-discs.
@@ -74,6 +78,8 @@ A **surface** is a space where every point has a small neighbourhood that looks 
 **Mira:** Add a new vertex in the middle of an edge. That splits the edge into two, so $V$ goes up by 1 and $E$ goes up by 1. No change to $V - E + F$. Or draw a new edge across a face, from one vertex to another. That splits the face in two: $E$ up 1, $F$ up 1. No change. Or put a vertex inside a face and join it to the boundary with one edge: $V$ up 1, $E$ up 1. No change.
 
 **Theo:** So refining a map never changes the count. And any two maps on the same surface can be refined until they become the same map: lay one on top of the other and add vertices where their edges cross. So the number belongs to the surface, not to the map. It's called the **Euler characteristic**, written $\chi$, the Greek letter *chi*.
+
+**Scooby:** Think of a balance sheet. Each way of refining a map raises two of the counts by one, and in $V - E + F$ those two counts carry opposite signs, so the balance never moves. Any two maps of the same surface can be refined until they agree, so they had the same balance all along. A number that nothing you're allowed to do can change is called an **invariant**. It's the tool for proving that two shapes are *not* the same.
 
 ::: note Taken on trust
 That any two maps have a common refinement. For badly-behaved maps, with edges that wiggle across each other infinitely often, this needs real care. Topologists handle it, and the answer stays: $\chi$ depends only on the surface.
@@ -107,6 +113,8 @@ A picture-frame polyhedron. Its top and bottom are each cut into four flat trape
 
 **Mira:** Two tori joined: $0 + 0 - 2 = -2$. Three holes: $-4$. Each hole costs 2. So a surface with $g$ holes has $\chi = 2 - 2g$.
 
+**Scooby:** So $\chi$ is a hole-counter in disguise. A sphere starts at 2, and every handle you add costs exactly 2, one for each disc you cut out to attach it. Know the holes and you know $\chi$. Know $\chi$ (for these surfaces) and you know the holes.
+
 ::: note Toolbox · Euler characteristic
 For a map on a surface whose faces are all discs, $\chi = V - E + F$. It doesn't depend on the map, and it doesn't change under stretching. Sphere: 2. Torus: 0. A surface with $g$ holes: $2 - 2g$. Joining two surfaces: $\chi(A) + \chi(B) - 2$.
 :::
@@ -126,6 +134,8 @@ For a map on a surface whose faces are all discs, $\chi = V - E + F$. It doesn't
 **Mira:** Total gap = sum over corners of (360° minus the angles at that corner) $= 360°\,V$ minus *all* the face angles. And all the face angles together, grouped face by face, add up to the sum of $(n_f - 2) \times 180°$ over the faces $f$. That's $180° \times (\sum n_f) - 360°\,F$. And $\sum n_f$ counts each edge twice, so it's $2E$. So the total gap is
 $$360°\,V - 360°\,E + 360°\,F = 360° \times (V - E + F).$$
 Oh, that's lovely. It works for *any* polyhedron, regular or not, whatever its shape.
+
+**Scooby:** The proof is pure bookkeeping. Each corner asks for 360°. The faces pay in angles, and a face's total payment depends only on how many sides it has, not on its shape or size. Compare what the corners ask for with what the faces pay, and the shortfall is 360° times $V - E + F$. All the lengths and angles cancel out. Only the counting survives.
 
 **Theo:** That's **Descartes' theorem**, with a 17th-century date on it. Mira found it in four lines. Now the big question: what happens on a *smooth* surface, with no corners at all? Where does the 720° go?
 
@@ -161,6 +171,8 @@ Curvature on a doughnut. The outside (coral) curves like a ball, the inside (tea
 
 **Theo:** Same theorem. On a sphere of radius 1, the angle excess of a triangle (in radians) *is* its area, so the excesses must add up to the area of the whole sphere, $4\pi$, which is 720°.
 
+**Scooby:** Here's the big picture. Curvature is *local*: you can detect it with a tiny circle around a single point. The total is *global*: it's fixed by the number of holes. You can push curvature around, bulging here and denting there, but you can't change the total without tearing the surface. Gauss–Bonnet is a bridge between what you can measure in a small patch and what the whole surface is.
+
 **Sam:** Why should I care that a number stays fixed?
 
 **Theo:** Because it forbids things. A map of the Earth printed on flat paper would need curvature zero everywhere, which would give a total of 0°, not 720°. So *every* flat map of the world distorts something, and no cleverness can avoid it. Or a stranger one: the wind can't blow everywhere on Earth at once. At every moment there is somewhere with no wind at all. That's because the sphere has $\chi \ne 0$. (A wind blowing everywhere *is* possible on a doughnut-shaped planet.)
@@ -190,6 +202,8 @@ A Möbius strip, drawn from its formula. A flat creature shaped like F walks onc
 **Mira:** I see the difference. On the torus, the ship can fly anywhere and it never comes back mirrored. On the Möbius strip, there's a loop that mirrors you.
 
 **Theo:** That's exactly the definition. A surface is **orientable** if no loop reverses handedness, so you can agree everywhere on what "clockwise" means. Otherwise it's **non-orientable**. For a surface sitting in ordinary space that's the same as being two-sided or one-sided, which is why people say the Möbius strip "has only one side".
+
+**Scooby:** Orientable means everyone living on the surface can agree on which way is clockwise. On a sphere or a torus, two people can carry clocks along any routes, meet up and compare, and the clocks always agree. On a Möbius strip there's a route that brings a clock back running backwards, so no global agreement is possible. "One-sided" is how that looks from outside. "No agreed clockwise" is how it feels from inside.
 
 ::: note Toolbox · orientable
 A surface is **orientable** if there is no loop along which a little clock comes back running backwards. Sphere and torus are orientable. A Möbius strip is not. Any surface that contains a Möbius strip is non-orientable, and vice versa.
@@ -225,6 +239,8 @@ How four dimensions help: think of the fourth coordinate as a colour. Paint the 
 
 **Mira:** No. If two shapes have *different* $\chi$, they're different. If they have the *same* $\chi$, we haven't learned anything. And here something else tells them apart: the torus is orientable and the Klein bottle isn't. Handedness can't change under stretching, so that's a second invariant.
 
+**Scooby:** An invariant is a one-way test. Different answers prove two shapes are different. The same answer proves nothing. So mathematicians collect invariants until, together, they're strong enough to tell everything apart. For closed surfaces, it turns out that two are enough.
+
 **Theo:** Last one: put a twist into *both* pairs.
 
 **Mira:** Corners: let me follow them. They come out as two points this time, not one. Edges: 2. Face: 1. $\chi = 2 - 2 + 1 = 1$. That's a new number.
@@ -248,6 +264,8 @@ Six surfaces from one square. Edges with the same colour are glued so that their
 **Mira:** So the projective plane is one crosscap, $\chi = 2 - 1 = 1$. The Klein bottle has $\chi = 0$ and is non-orientable, so it must be two crosscaps.
 
 **Theo:** Right. It's two Möbius strips sewn together along their edges. And the moral is: **two pieces of information decide everything.** Is the surface orientable, and what is $\chi$? Two closed surfaces are the same if and only if they agree on both.
+
+**Scooby:** So the whole zoo of closed surfaces is controlled by two dials. One is a switch: can everyone agree on clockwise, yes or no? The other is a number, $\chi$. Set both, and you've named the surface exactly. However crumpled or twisted a closed surface looks, it is one of these in disguise.
 
 ::: figure ch02-family.svg
 The orientable closed surfaces: a sphere with $g$ handles has $\chi = 2 - 2g$. Every orientable closed surface is topologically one of these. The non-orientable ones form a second list, with $\chi = 1, 0, -1, -2, \dots$

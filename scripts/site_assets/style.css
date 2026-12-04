@@ -2,7 +2,7 @@
 :root{
   --paper:#fbf8f1; --paper-2:#f3eee2; --paper-3:#ece5d4; --ink:#1f2430; --ink-2:#4a4f5c; --muted:#8a8577; --faint:#d9d3c4;
   --teal:#2a7f87; --coral:#d2603f; --gold:#c3922a; --indigo:#3d4a8f; --plum:#8a4a7d; --sage:#6f8f5a;
-  --mira:var(--teal); --theo:var(--indigo); --sam:var(--coral);
+  --mira:var(--teal); --theo:var(--indigo); --sam:var(--coral); --scooby:var(--gold);
   --serif:"Newsreader","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
   --display:"Fraunces","Iowan Old Style",Georgia,serif;
   --sans:"Inter","Helvetica Neue",Arial,sans-serif;
@@ -61,11 +61,18 @@ h2.part::before{content:"";display:block;width:2.5rem;height:2px;margin:0 auto 1
 .d{position:relative;margin:0 0 1rem}
 .d p{margin:0}
 .d .who{font-family:var(--sans);font-size:.68rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
-.d.mira .who{color:var(--mira)} .d.theo .who{color:var(--theo)} .d.sam .who{color:var(--sam)}
+.d.mira .who{color:var(--mira)} .d.theo .who{color:var(--theo)} .d.sam .who{color:var(--sam)} .d.scooby .who{color:var(--scooby)}
+/* Scooby: the summariser. A soft card that reads as "here is the idea, plainly". */
+.d.scooby{margin:1.6rem 0 1.8rem;padding:.95rem 1.2rem 1rem;border-radius:12px;
+  background:color-mix(in srgb,var(--scooby) 9%,var(--paper));border:1px solid color-mix(in srgb,var(--scooby) 28%,transparent)}
+.d.scooby p{color:var(--ink)}
+.d.scooby p::before{content:"";display:inline-block;width:.55rem;height:.55rem;margin-right:.55rem;vertical-align:.1em;
+  background:var(--scooby);transform:rotate(45deg);border-radius:1px}
 .d.sam{padding-left:.9rem;border-left:2px solid color-mix(in srgb,var(--sam) 45%,transparent)}
 @media (min-width:64rem){
   .d .who{position:absolute;right:calc(100% + 1.5rem);top:.42rem;white-space:nowrap}
   .d.sam{padding-left:0;border-left:0}
+  .d.scooby .who{top:1.37rem}
   .d.sam::before{content:"";position:absolute;left:-.8rem;top:.35rem;bottom:.35rem;width:2px;background:color-mix(in srgb,var(--sam) 40%,transparent)}
 }
 @media (max-width:63.99rem){ .d .who{display:block;margin-bottom:.05rem} }

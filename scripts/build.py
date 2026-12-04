@@ -28,7 +28,7 @@ OUTLINE = [  # the planned book; chapters not yet written appear as "forthcoming
     (8, "E8", "the most exceptional object"),
 ]
 ACCENT = {1: "indigo", 2: "teal", 3: "plum", 4: "coral", 5: "gold", 6: "sage", 7: "teal", 8: "coral"}
-SPEAKERS = ("Mira", "Theo", "Sam")
+SPEAKERS = ("Mira", "Theo", "Sam", "Scooby")
 KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/"
 
 # ---------------------------------------------------------------- inline
@@ -219,7 +219,7 @@ def index_page(written):
 <div class="hero">{hero}</div>
 <h1>{BOOK}</h1><p class="tag">{BOOK_SUB}</p>
 <p class="blurb">Famous mathematical objects, each met in conversation and built from first principles,
-from a twenty-sided die to the 240 roots of E8. Mira asks, Theo asks back, and Sam objects.</p>
+from a twenty-sided die to the 240 roots of E8. Mira asks, Theo asks back, Sam objects, and Scooby sums it up.</p>
 <section id="contents"><h2>Contents</h2><ol class="contents">{''.join(items)}{back}</ol></section>
 <p class="colophon">Figures computed and drawn by the book's own code · set in Newsreader &amp; Fraunces</p>
 </main>"""

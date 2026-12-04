@@ -9,7 +9,7 @@ Markdown dialect (a small, strict subset):
   :::
   | a | b |  pipe tables;  1. / - lists;  $..$ and $$..$$ maths (KaTeX)
 """
-import html, os, re, shutil, sys, glob
+import html, os, re, shutil, sys, glob, hashlib
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 CH, FIG, SITE = (os.path.join(ROOT, d) for d in ("chapters", "figures", "site"))
@@ -142,6 +142,11 @@ def parse(path):
     meta = {k.strip(): v.strip() for k, v in meta.items()}
     return meta, src[m.end():].splitlines()
 
+def asset(name):
+    """Asset URL with a content hash, so browsers fetch the new file after each deploy."""
+    h = hashlib.sha1(open(os.path.join(ASSETS, name), "rb").read()).hexdigest()[:8]
+    return f"{name}?v={h}"
+
 def page(title, body, accent="indigo", extra_head=""):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -150,7 +155,7 @@ def page(title, body, accent="indigo", extra_head=""):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{KATEX}katex.min.css">
-<link rel="stylesheet" href="style.css">{extra_head}
+<link rel="stylesheet" href="{asset('style.css')}">{extra_head}
 <script>try{{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 </head><body style="--accent:var(--{accent})">
 <div class="progress" id="progress"></div>
@@ -159,7 +164,7 @@ def page(title, body, accent="indigo", extra_head=""):
 {body}
 <script defer src="{KATEX}katex.min.js"></script>
 <script defer src="{KATEX}contrib/auto-render.min.js"></script>
-<script defer src="book.js"></script>
+<script defer src="{asset('book.js')}"></script>
 </body></html>"""
 
 ORNAMENT = ('<svg class="ornament" viewBox="0 -4 84 20" aria-hidden="true"><path d="M0 6h30M54 6h30" stroke="currentColor"/>'

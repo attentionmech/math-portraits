@@ -9,12 +9,7 @@
   --measure:36rem; --wide:50rem;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --paper:#15171c; --paper-2:#1d2027; --paper-3:#262a33; --ink:#ebe6da; --ink-2:#bdb7a9; --muted:#8f8a7e; --faint:#3a3e47;
-    --teal:#63b9c1; --coral:#ef8b6b; --gold:#e1b75c; --indigo:#9eaaf2; --plum:#d495c8; --sage:#9fc487; color-scheme:dark;
-  }
-}
+/* Light by default; dark only when the reader picks it with the theme button. */
 :root[data-theme="dark"]{
   --paper:#15171c; --paper-2:#1d2027; --paper-3:#262a33; --ink:#ebe6da; --ink-2:#bdb7a9; --muted:#8f8a7e; --faint:#3a3e47;
   --teal:#63b9c1; --coral:#ef8b6b; --gold:#e1b75c; --indigo:#9eaaf2; --plum:#d495c8; --sage:#9fc487; color-scheme:dark;

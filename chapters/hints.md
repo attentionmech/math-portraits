@@ -113,3 +113,25 @@ Write $q = \cos\alpha + \sin\alpha\,u$ with $u^2 = -1$. Then $u$ behaves exactly
 ::: hint h5-5
 If $q\,i\,\bar q = q'\,i\,\bar q'$, multiply on the left by $\bar q$ and on the right by $q$: $i = r\,i\,\bar r$ with $r = \bar q q'$. So $ri = ir$. Write $r = a + bi + cj + dk$ and compare $ri$ with $ir$: the $j$ and $k$ parts force $c = d = 0$. So $r = a + bi$ with $a^2 + b^2 = 1$, which is $\cos t + i\sin t$.
 :::
+
+## Chapter 6 · The Tesseract and Its Siblings
+
+::: hint h6-1
+$(2 + x)^5 = 32 + 80x + 80x^2 + 40x^3 + 10x^4 + x^5$. Then $32 - 80 + 80 - 40 + 10 = 2$. The 5-cube's surface is a 4-sphere, and like the ordinary sphere it gives 2.
+:::
+
+::: hint h6-2
+The distance between $e_i$ and $\pm e_j$ ($j \ne i$) is $\sqrt2$, and between $e_i$ and $-e_i$ it is 2. So each corner has 6 neighbours, giving $8 \cdot 6 / 2 = 24$ edges. A triangle uses three different axes: 4 choices of axes, times $2^3$ signs, makes 32. A cell uses all four axes, one sign each: $2^4 = 16$.
+:::
+
+::: hint h6-3
+The six corners are the ways of placing two $+1$'s and two $-1$'s. Two of them differ in either two coordinates (distance $\sqrt{8}$) or all four (distance 4, opposite corners). Each corner has four neighbours at $\sqrt8$ and one opposite: that's an octahedron.
+:::
+
+::: hint h6-4
+The face opposite a corner $v$ has outward normal pointing along $-v$. The angle between the normals $-(1,1,1)$ and $-(1,-1,-1)$ has cosine $\frac{1 - 1 - 1}{3} = -\frac13$. The angle between the faces is $180°$ minus the angle between their outward normals, which is $\arccos\frac13$.
+:::
+
+::: hint h6-5
+The neighbours are $\tfrac12(1 \pm i \pm j \pm k)$. Subtract the common $\tfrac12$ real part and they are $\tfrac12(\pm1, \pm1, \pm1)$ in the $i, j, k$ directions: the corners of a cube. A cube has 6 faces, and each face corresponds to one octahedral cell around the corner. Check: 24 cells with 6 corners each give $144 = 24 \times 6$ incidences.
+:::

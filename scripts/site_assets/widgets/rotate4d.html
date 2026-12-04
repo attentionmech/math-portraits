@@ -1,0 +1,69 @@
+<div class="widget" id="w-4d">
+  <div class="wbar"><span class="wtitle">Playground · turning in four dimensions</span>
+    <button data-p="tess" aria-pressed="true">tesseract</button><button data-p="c16">16-cell</button><button data-p="c24">24-cell</button><button data-p="c600">600-cell</button>
+    <span style="width:.6rem"></span>
+    <button data-r="xw" aria-pressed="true">x–w</button><button data-r="yw">y–w</button><button data-r="zw">z–w</button><button data-r="xy">x–y</button></div>
+  <canvas width="900" height="480" aria-label="A four-dimensional polytope rotating, shown in perspective"></canvas>
+  <div class="wfoot" data-status>Each button turns the shape in one plane. The x–y turn is an ordinary rotation you could do with a 3D object. The turns involving w move points into and out of our space: watch the inner and outer parts swap places.</div>
+</div>
+<script>
+(function () {
+  const W = document.getElementById('w-4d'), cv = W.querySelector('canvas'), g = cv.getContext('2d');
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+  const phi = (1 + Math.sqrt(5)) / 2;
+  function evenPerms() { const out = []; const p = [0, 1, 2, 3];
+    const perm = (a, k) => { if (k === a.length) { let inv = 0; for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) if (a[i] > a[j]) inv++; if (inv % 2 === 0) out.push(a.slice()); return; }
+      for (let i = k; i < a.length; i++) { [a[k], a[i]] = [a[i], a[k]]; perm(a, k + 1); [a[k], a[i]] = [a[i], a[k]]; } };
+    perm(p, 0); return out; }
+  const signs = n => { const out = []; for (let m = 0; m < (1 << n); m++) out.push([...Array(n)].map((_, i) => (m >> i) & 1 ? -1 : 1)); return out; };
+  const SHAPES = {
+    tess: () => signs(4).map(s => s.map(x => x * 0.5)),
+    c16: () => { const o = []; for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const v = [0, 0, 0, 0]; v[i] = s; o.push(v); } return o; },
+    c24: () => { const o = SHAPES.c16(); signs(4).forEach(s => o.push(s.map(x => x / 2))); return o; },
+    c600: () => { const o = SHAPES.c24(); const base = [0, 1, 1 / phi, phi];
+      for (const p of evenPerms()) for (const s of signs(3)) { const v = [0, 0, 0, 0]; const vals = [0, s[0], s[1] / phi, s[2] * phi];
+        p.forEach((pos, k) => v[pos] = vals[k] / 2); o.push(v); }
+      return o; }
+  };
+  let V = [], E = [], R = [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]], plane = 'xw', which = 'tess';
+  function load(name) {
+    which = name; V = SHAPES[name]();
+    let dmin = 9; for (let i = 0; i < V.length; i++) for (let j = i + 1; j < V.length; j++) { const d = Math.hypot(...V[i].map((x, k) => x - V[j][k])); if (d > 1e-6) dmin = Math.min(dmin, d); }
+    E = []; for (let i = 0; i < V.length; i++) for (let j = i + 1; j < V.length; j++) if (Math.abs(Math.hypot(...V[i].map((x, k) => x - V[j][k])) - dmin) < 1e-6) E.push([i, j]);
+    const rmax = Math.max(...V.map(v => Math.hypot(...v))); V = V.map(v => v.map(x => x / rmax));
+  }
+  const AX = { x: 0, y: 1, z: 2, w: 3 };
+  function turn(a, b, t) { const c = Math.cos(t), s = Math.sin(t);
+    for (const row of R) { const p = row[a], q = row[b]; row[a] = c * p - s * q; row[b] = s * p + c * q; } }
+  const tilt = (v) => { // fixed 3D view
+    const ca = Math.cos(-0.5), sa = Math.sin(-0.5), cb = Math.cos(0.35), sb = Math.sin(0.35);
+    let [x, y, z] = v; [x, z] = [ca * x + sa * z, -sa * x + ca * z]; [y, z] = [cb * y - sb * z, sb * y + cb * z]; return [x, y, z]; };
+  function draw() {
+    const w = cv.width, h = cv.height, s = Math.min(w, h) * 0.36;
+    g.clearRect(0, 0, w, h);
+    const P = V.map(v => { const u = [0, 1, 2, 3].map(i => R[i][0] * v[0] + R[i][1] * v[1] + R[i][2] * v[2] + R[i][3] * v[3]);
+      const f = 2.2 / (2.2 - u[3]); const t = tilt([u[0] * f, u[1] * f, u[2] * f]); const f2 = 4 / (4 - t[2]);
+      return [w / 2 + s * t[0] * f2, h / 2 - s * t[1] * f2, u[3], t[2]]; });
+    const coral = css('coral'), teal = css('teal'), gold = css('gold');
+    const lw = Math.max(1, w / (which === 'c600' ? 900 : 420));
+    const order = E.map(([i, j]) => [i, j, P[i][3] + P[j][3]]).sort((a, b) => a[2] - b[2]);
+    for (const [i, j] of order) {
+      const wv = (P[i][2] + P[j][2]) / 2;
+      g.strokeStyle = wv > 0.15 ? coral : wv < -0.15 ? teal : gold;
+      g.globalAlpha = which === 'c600' ? 0.55 : 0.9; g.lineWidth = lw * (1 + 0.6 * (wv + 1));
+      g.beginPath(); g.moveTo(P[i][0], P[i][1]); g.lineTo(P[j][0], P[j][1]); g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+  function fit() { const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.width * 0.53 * dpr); draw(); }
+  W.querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { load(b.dataset.p);
+    W.querySelectorAll('button[data-p]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+  W.querySelectorAll('button[data-r]').forEach(b => b.onclick = () => { plane = b.dataset.r;
+    W.querySelectorAll('button[data-r]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  let visible = false; new IntersectionObserver(es => visible = es[0].isIntersecting).observe(cv);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (function loop() { if (visible && !reduce) { turn(AX[plane[0]], AX[plane[1]], 0.006); draw(); } requestAnimationFrame(loop); })();
+  load('tess'); addEventListener('resize', fit); document.addEventListener('themechange', draw); fit();
+})();
+</script>

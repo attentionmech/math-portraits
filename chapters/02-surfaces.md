@@ -276,7 +276,7 @@ The orientable closed surfaces: a sphere with $g$ handles has $\chi = 2 - 2g$. E
 **Theo:** The proof has three steps. First, cut the surface into triangles. Second, unfold the triangles one by one into a single flat polygon with instructions for gluing its edges, just like our squares. Third, by cutting the polygon and regluing the pieces in a controlled way, simplify the instructions until they're in one of two standard forms. All the steps are honest, if a little fiddly. The first one is the deepest.
 
 ::: note Taken on trust
-That every closed surface can be cut into triangles (Radó, 1925). Steps two and three are a pleasant afternoon with scissors and the gluing diagrams. Proofs are in the further reading.
+That every closed surface can be cut into triangles (Radó, 1925). Steps two and three are a pleasant afternoon with scissors and the gluing diagrams. Full proofs are in any introductory topology textbook.
 :::
 
 **Mira:** I like that this whole chapter came from my video game.

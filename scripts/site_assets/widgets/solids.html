@@ -1,0 +1,104 @@
+<div class="widget" id="w-solids">
+  <div class="wbar"><span class="wtitle">Playground · turn the solids</span>
+    <button data-s="tetrahedron">tetra</button><button data-s="cube">cube</button><button data-s="octahedron">octa</button>
+    <button data-s="dodecahedron">dodeca</button><button data-s="icosahedron" aria-pressed="true">icosa</button>
+    <button data-axes aria-pressed="true">poles</button></div>
+  <canvas width="900" height="520" aria-label="A Platonic solid that can be turned by dragging"></canvas>
+  <div class="wfoot">Drag to turn the solid. Markers show where its rotation axes come out: gold at corners, red at face centres, teal at edge midpoints. The number on each says how many turns about that axis leave the solid in place.</div>
+</div>
+<script>
+(function () {
+  const W = document.getElementById('w-solids'), cv = W.querySelector('canvas'), g = cv.getContext('2d');
+  const P = (1 + Math.sqrt(5)) / 2, ip = 1 / P;
+  const S = { tetrahedron: [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]], cube: [], octahedron: [], icosahedron: [], dodecahedron: [] };
+  for (const a of [-1,1]) for (const b of [-1,1]) for (const c of [-1,1]) { S.cube.push([a,b,c]); S.dodecahedron.push([a,b,c]); }
+  for (let i = 0; i < 3; i++) for (const s of [-1,1]) { const v = [0,0,0]; v[i] = s; S.octahedron.push(v); }
+  for (const a of [-1,1]) for (const b of [-P,P]) S.icosahedron.push([0,a,b],[a,b,0],[b,0,a]);
+  for (const a of [-ip,ip]) for (const b of [-P,P]) S.dodecahedron.push([0,a,b],[a,b,0],[b,0,a]);
+  const sub = (a,b) => a.map((x,i) => x - b[i]), dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const nrm = a => { const l = Math.hypot(...a); return a.map(x => x / l); };
+  const mean = ps => [0,1,2].map(i => ps.reduce((s,p) => s + p[i], 0) / ps.length);
+  function hull(pts) {
+    const found = new Map();
+    for (let i = 0; i < pts.length; i++) for (let j = i+1; j < pts.length; j++) for (let k = j+1; k < pts.length; k++) {
+      let n = cross(sub(pts[j],pts[i]), sub(pts[k],pts[i])); if (Math.hypot(...n) < 1e-9) continue; n = nrm(n);
+      const d = dot(n, pts[i]), side = pts.map(p => dot(n,p) - d);
+      if (side.every(x => x <= 1e-7) || side.every(x => x >= -1e-7)) {
+        if (dot(n, pts[i]) < 0) n = n.map(x => -x);
+        const on = side.map((x,m) => Math.abs(x) < 1e-7 ? m : -1).filter(m => m >= 0);
+        const key = on.join(','); if (found.has(key)) continue;
+        const c = mean(on.map(m => pts[m])), u = nrm(sub(pts[on[0]], c)), v = cross(n, u);
+        on.sort((a,b) => Math.atan2(dot(sub(pts[a],c),v), dot(sub(pts[a],c),u)) - Math.atan2(dot(sub(pts[b],c),v), dot(sub(pts[b],c),u)));
+        found.set(key, { idx: on, n });
+      }
+    }
+    return [...found.values()];
+  }
+  const DATA = {};
+  for (const k in S) {
+    const pts = S[k], R = Math.hypot(...pts[0]), F = hull(pts), E = new Map();
+    F.forEach(f => f.idx.forEach((a,i) => { const b = f.idx[(i+1) % f.idx.length]; E.set([a,b].sort((x,y)=>x-y).join(','), [a,b]); }));
+    const q = 2 * E.size / pts.length, p = F[0].idx.length;
+    const poles = [];
+    pts.forEach(v => poles.push({ p: v, kind: 'gold', n: q }));
+    F.forEach(f => poles.push({ p: mean(f.idx.map(m => pts[m])), kind: 'coral', n: p }));
+    E.forEach(([a,b]) => poles.push({ p: mean([pts[a], pts[b]]), kind: 'teal', n: 2 }));
+    DATA[k] = { pts: pts.map(v => v.map(x => x / R)), F, poles: poles.map(o => ({ ...o, p: o.p.map(x => x / R) })) };
+  }
+  let cur = 'icosahedron', showAxes = true;
+  let M = [[1,0,0],[0,1,0],[0,0,1]];
+  const rot = (ax, t) => { const [x,y,z] = nrm(ax), c = Math.cos(t), s = Math.sin(t), C = 1 - c;
+    return [[c+x*x*C, x*y*C-z*s, x*z*C+y*s],[y*x*C+z*s, c+y*y*C, y*z*C-x*s],[z*x*C-y*s, z*y*C+x*s, c+z*z*C]]; };
+  const mm = (A,B) => A.map(r => [0,1,2].map(j => r[0]*B[0][j] + r[1]*B[1][j] + r[2]*B[2][j]));
+  const ap = (A,v) => A.map(r => r[0]*v[0] + r[1]*v[1] + r[2]*v[2]);
+  M = mm(rot([1,0,0], -0.45), rot([0,1,0], 0.5));
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+  const light = nrm([-0.45, 0.75, 0.6]);
+  function mix(hex, t) { // t>0 lighten, t<0 darken
+    const h = hex.replace('#',''), c = [0,2,4].map(i => parseInt(h.slice(i, i+2), 16));
+    const o = c.map(x => t > 0 ? x + (255 - x) * t : x * (1 + t));
+    return `rgb(${o.map(Math.round).join(',')})`;
+  }
+  const BASE = { tetrahedron: 'coral', cube: 'gold', octahedron: 'teal', dodecahedron: 'plum', icosahedron: 'indigo' };
+  function draw() {
+    const w = cv.width, h = cv.height, s = Math.min(w, h) * 0.36, cx = w / 2, cy = h / 2;
+    g.clearRect(0, 0, w, h);
+    const D = DATA[cur], V = D.pts.map(v => ap(M, v));
+    const pr = v => [cx + s * v[0], cy - s * v[1]];
+    const base = css(BASE[cur]) || '#3d4a8f', ink = css('ink') || '#1f2430', paper = css('paper') || '#fbf8f1';
+    const faces = D.F.map(f => ({ f, n: ap(M, f.n), z: mean(f.idx.map(i => V[i]))[2] })).filter(o => o.n[2] > 1e-6).sort((a,b) => a.z - b.z);
+    g.lineJoin = 'round';
+    for (const o of faces) {
+      const lam = dot(o.n, light) - 0.3;
+      g.beginPath(); o.f.idx.forEach((i,k) => { const [x,y] = pr(V[i]); k ? g.lineTo(x,y) : g.moveTo(x,y); }); g.closePath();
+      g.fillStyle = mix(base, lam > 0 ? Math.min(.6, lam * .75) : Math.max(-.55, lam * .45)); g.fill();
+      g.strokeStyle = ink; g.lineWidth = 1.6; g.stroke();
+    }
+    if (showAxes) for (const o of D.poles) {
+      const p = ap(M, o.p); if (p[2] < 0.05) continue;
+      const [x,y] = pr(p), r = Math.max(9, s * 0.045);
+      g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.fillStyle = css(o.kind); g.fill();
+      g.strokeStyle = paper; g.lineWidth = 2; g.stroke();
+      g.fillStyle = paper; g.font = `600 ${Math.round(r * 1.1)}px Inter, Helvetica, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(o.n, x, y + 0.5);
+    }
+  }
+  function fit() { const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.width * 0.56 * dpr); draw(); }
+  let drag = null, idle = 0;
+  cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!drag) return;
+    const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = [e.clientX, e.clientY];
+    const a = Math.hypot(dx, dy); if (a < 1e-6) return;
+    M = mm(rot([dy, dx, 0], a * 0.01), M); idle = 0; draw(); });
+  cv.addEventListener('pointerup', () => drag = null);
+  W.querySelectorAll('button[data-s]').forEach(b => b.onclick = () => {
+    cur = b.dataset.s; W.querySelectorAll('button[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+  const ab = W.querySelector('button[data-axes]');
+  ab.onclick = () => { showAxes = !showAxes; ab.setAttribute('aria-pressed', showAxes); draw(); };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (function spin() { if (!drag && !reduce && ++idle > 90) { M = mm(rot([0.2, 1, 0], 0.003), M); draw(); } requestAnimationFrame(spin); })();
+  addEventListener('resize', fit); document.addEventListener('themechange', draw); fit();
+})();
+</script>

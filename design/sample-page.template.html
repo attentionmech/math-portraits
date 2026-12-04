@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Platonic Solids — Math Portraits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbf8f1; --paper-2:#f3eee2; --ink:#1f2430; --ink-2:#4a4f5c; --muted:#8a8577; --faint:#d9d3c4;
+  --teal:#2a7f87; --coral:#d2603f; --gold:#c3922a; --indigo:#3d4a8f; --plum:#8a4a7d; --sage:#6f8f5a;
+  --mira:var(--teal); --theo:var(--indigo); --sam:var(--coral);
+  --serif:"Newsreader","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --display:"Fraunces","Iowan Old Style",Georgia,serif;
+  --sans:"Inter","Helvetica Neue",Arial,sans-serif;
+  --measure:36rem;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#16181d; --paper-2:#1e2128; --ink:#e9e4d8; --ink-2:#bdb7a9; --muted:#8f8a7e; --faint:#3a3d45;
+    --teal:#5fb7bf; --coral:#ee8a6a; --gold:#e0b65a; --indigo:#9aa7f0; --plum:#d090c4; --sage:#9cc184;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#16181d; --paper-2:#1e2128; --ink:#e9e4d8; --ink-2:#bdb7a9; --muted:#8f8a7e; --faint:#3a3d45;
+  --teal:#5fb7bf; --coral:#ee8a6a; --gold:#e0b65a; --indigo:#9aa7f0; --plum:#d090c4; --sage:#9cc184;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:1.18rem;line-height:1.62;
+  font-optical-sizing:auto;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--teal),var(--indigo),var(--coral));z-index:10}
+.topbar{display:flex;justify-content:space-between;align-items:center;max-width:64rem;margin:0 auto;padding:1.1rem 1rem;
+  font-family:var(--sans);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.topbar button{all:unset;cursor:pointer;padding:.3rem .6rem;border:1px solid var(--faint);border-radius:99px}
+main{max-width:64rem;margin:0 auto;padding:0 1rem 6rem}
+.col{max-width:var(--measure);margin:0 auto;position:relative}
+
+/* Chapter opener */
+.opener{text-align:center;padding:4.5rem 0 3rem}
+.opener .num{font-family:var(--display);font-weight:300;font-size:6.5rem;line-height:1;color:var(--teal);
+  font-variation-settings:"opsz" 144}
+.opener .kicker{font-family:var(--sans);font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:1rem}
+.opener h1{font-family:var(--display);font-weight:400;font-size:clamp(2.4rem,6vw,3.6rem);margin:.4rem 0 .2rem;letter-spacing:-.01em;
+  font-variation-settings:"opsz" 144}
+.opener .sub{font-style:italic;color:var(--ink-2);font-size:1.3rem}
+.ornament{display:block;margin:2.2rem auto 0;width:84px;color:var(--faint)}
+
+.scene{font-style:italic;color:var(--ink-2);border-left:2px solid var(--faint);padding-left:1.1rem;margin:2rem 0}
+.scene::first-letter{font-family:var(--display);font-style:normal;font-size:3.4em;float:left;line-height:.85;padding:.08em .12em 0 0;color:var(--teal)}
+
+/* Dialogue */
+.d{position:relative;margin:0 0 1.05rem}
+.d .who{font-family:var(--sans);font-size:.7rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.d.mira .who{color:var(--mira)} .d.theo .who{color:var(--theo)} .d.sam .who{color:var(--sam)}
+.d.sam{padding-left:.9rem;border-left:2px solid color-mix(in srgb,var(--sam) 45%,transparent)}
+@media (min-width:62rem){
+  .d .who{position:absolute;right:calc(100% + 1.4rem);top:.38rem;white-space:nowrap}
+  .d.sam{padding-left:0;border-left:0}
+}
+@media (max-width:61.99rem){ .d .who{display:block;margin-bottom:.05rem} }
+.stage{font-style:italic;color:var(--muted)}
+
+/* Activity card */
+.try{margin:1.8rem 0;padding:1.1rem 1.3rem 1.1rem 3.6rem;border-radius:14px;background:var(--paper-2);position:relative;
+  border:1px solid var(--faint)}
+.try::before{content:"";position:absolute;left:1.2rem;top:1.25rem;width:1.5rem;height:1.5rem;border-radius:50%;
+  background:conic-gradient(var(--gold) 0 25%,var(--teal) 0 50%,var(--coral) 0 75%,var(--indigo) 0)}
+.try .label{font-family:var(--sans);font-size:.7rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.try p{margin:.3rem 0 0}
+
+/* Margin notes */
+.note{font-size:.88rem;line-height:1.45;color:var(--ink-2);font-family:var(--serif)}
+.note b{font-family:var(--sans);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--plum);display:block}
+@media (min-width:62rem){ .note{position:absolute;left:calc(100% + 2.2rem);width:13rem;margin-top:-4.2rem} }
+@media (max-width:61.99rem){ .note{margin:1rem 0;padding:.7rem 1rem;border-left:2px solid var(--plum);background:var(--paper-2);border-radius:0 8px 8px 0} }
+
+/* Figures */
+figure{margin:2.6rem auto;max-width:46rem}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:.92rem;color:var(--ink-2);margin-top:.8rem;max-width:var(--measure);margin-left:auto;margin-right:auto;line-height:1.5}
+figcaption .fn{font-family:var(--sans);font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-right:.5rem}
+
+em.term{font-style:italic;color:var(--teal)}
+.mathy{font-style:italic;white-space:nowrap}
+.foot{text-align:center;color:var(--muted);font-family:var(--sans);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;margin-top:4rem}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="topbar"><span>Math Portraits · Sample page</span><button id="theme" aria-label="Toggle dark mode">◐ Theme</button></div>
+<main>
+<div class="col">
+  <header class="opener">
+    <div class="num">1</div>
+    <div class="kicker">Chapter One · The first portrait</div>
+    <h1>The Platonic Solids</h1>
+    <div class="sub">sixty ways to leave a die exactly as you found it</div>
+    <svg class="ornament" viewBox="0 -4 84 20"><path d="M0 6h30M54 6h30" stroke="currentColor"/><rect x="37" y="1" width="10" height="10" transform="rotate(45 42 6)" fill="none" stroke="currentColor"/></svg>
+  </header>
+
+  <p class="scene">Theo rolls a twenty-sided die across the café table. It lands on 17. Nobody cares about the 17.</p>
+  <div class="d theo"><span class="who">Theo</span>Forget the numbers painted on it. Imagine a blank one. Suppose I close my eyes, you pick it up, turn it somehow and put it back down so it fills exactly the same space. I open my eyes. Can I tell you did anything?</div>
+  <div class="d mira"><span class="who">Mira</span>No. Every face is where a face was. That's the point of a fair die: all the faces look alike.</div>
+  <div class="d theo"><span class="who">Theo</span>Then the question for today: how many different ways are there to do that? Each one is a turn of the die that lands it exactly on itself.</div>
+  <div class="d mira"><span class="who">Mira</span>A lot. There are 20 faces. Any face can end up on the bottom, so… 20?</div>
+  <div class="d theo"><span class="who">Theo</span>Say the face that was on the bottom ends up on the bottom again. Is there only one way for that to happen?</div>
+  <div class="d mira"><span class="who">Mira</span>Oh. No. The bottom face is a triangle, so I can still spin the die around a vertical axis by a third of a turn and it still fits. Three positions for each choice of bottom face. 20 × 3 = 60.</div>
+  <div class="d sam"><span class="who">Sam</span>You started with 20 and ended with 60. How do I know you won't find another factor of 3 tomorrow?</div>
+  <div class="d mira"><span class="who">Mira</span>Because once the bottom face is fixed, and I know which way it's spun, everything is fixed. The die is rigid: if one triangle is pinned in place, the rest of it can't move. So each move is completely described by two things: <em>where the bottom face goes</em> (20 choices) and <em>how it's spun</em> (3 choices). No room for anything else.</div>
+  <div class="d sam"><span class="who">Sam</span>And can every face really reach the bottom?</div>
+  <div class="d mira"><span class="who">Mira</span>If some face couldn't, the die wouldn't be fair.</div>
+  <div class="d theo"><span class="who">Theo</span>That's exactly the right instinct. It's part of what <em>regular</em> means for a solid: any face can be carried to any other face by one of these turns. You just did the most useful counting trick in this whole book. It deserves a name.</div>
+
+  <aside class="note"><b>Toolbox · orbit and stabiliser</b>Pick one thing, say a face. Its <i>orbit</i> is every place the moves can send it (here, all 20 faces). Its <i>stabiliser</i> is the set of moves that leave it where it is (here, the 3 spins). Then: number of moves = orbit size × stabiliser size.</aside>
+  <div class="d theo"><span class="who">Theo</span>The places a face can be sent to are called its <em class="term">orbit</em>. The moves that keep it in place are its <em class="term">stabiliser</em>. Number of moves = size of orbit × size of stabiliser. That's all there is to it.</div>
+
+  <div class="try">
+    <div class="label">Compute</div>
+    <p>Count the same 60 moves again, but pin down something else. Use a <b>vertex</b> instead of a face: 12 vertices, and 5 triangles meet at each one. Then use an <b>edge</b>: 30 edges, and an edge can be flipped end over end. You should get 60 both times. If you don't, one of your counts is wrong.</p>
+  </div>
+  <div class="d mira"><span class="who">Mira</span>12 × 5 = 60 and 30 × 2 = 60. Good. It's nice when you can check yourself three times.</div>
+  <div class="d theo"><span class="who">Theo</span>Now the step that turns a list of 60 moves into a piece of mathematics. Do one move, then another. What do you get?</div>
+  <div class="d mira"><span class="who">Mira</span>Something that still leaves the die in its own spot, so it's one of the 60. And every move can be undone by turning it back. And "don't touch it" counts as a move too, even if it's a dull one.</div>
+  <div class="d theo"><span class="who">Theo</span>Those three facts are the whole definition. Any collection of moves where combining two gives another, every move can be undone, and doing nothing is included, is called a <em class="term">group</em>. This one is the rotation group of the icosahedron, which is what the die is called. It has 60 elements.</div>
+
+  <aside class="note"><b>Toolbox · group</b>A collection of moves where (1) doing one and then another gives a move in the collection, (2) every move can be undone, and (3) doing nothing counts. The formal definition in Chapter 1's box adds one technicality (associativity), which moves always satisfy.</aside>
+  <div class="d sam"><span class="who">Sam</span>Fine, so it's a "group". Is it a group anyone has seen before, or is it just its own thing?</div>
+  <div class="d theo"><span class="who">Theo</span>Here's a hint. Look at the 30 edges in opposite pairs. Each pair gives an axis through the centre, so 15 axes. They fall into five sets of three, where the three axes in each set are at right angles to each other, like the x, y and z axes. So there are five invisible coordinate frames hidden inside the die.</div>
+  <div class="d mira"><span class="who">Mira</span>And any move of the die has to carry a frame to a frame, because it doesn't bend right angles. So every move <em>shuffles the five frames</em>. Five things can be shuffled in 5! = 120 ways. We only have 60 moves, so we hit at most half of the shuffles. Which half? Maybe… the shuffles that leave frame number 1 where it is?</div>
+  <div class="d sam"><span class="who">Sam</span>How many of those are there?</div>
+  <div class="d mira"><span class="who">Mira</span>Shuffle the other four: 4! = 24. Not 60. Wrong half. And there's a second reason it fails. Take a fifth of a turn around a vertex. Five of those bring the die back to the start, so following any one frame, it either stays put or visits five different positions. So that turn either fixes every frame or cycles all five. It can't fix frame 1 alone.</div>
+  <div class="d theo"><span class="who">Theo</span>A good wrong guess, killed by counting. The right half is subtler. Every shuffle can be built up from swaps of two things. Some shuffles need an even number of swaps and some need an odd number, and no shuffle can be built both ways. The moves of the die give exactly the <em class="term">even</em> shuffles: all 60 of them, each one exactly once.</div>
+
+  <aside class="note"><b>Taken on trust, for now</b>That no shuffle is both even and odd, and that different moves of the die give different shuffles. We prove both in the chapter. They are the two facts that make "the die's group is the even shuffles of five things" true.</aside>
+  <div class="d sam"><span class="who">Sam</span>So a die is secretly five things being shuffled. Why should I care?</div>
+  <div class="d theo"><span class="who">Theo</span>Because that particular group, the even shuffles of five things, is the smallest group that can't be broken down into simpler groups, apart from the dull ones made of a single repeated turn. It is at the heart of why there's no formula like the quadratic formula for equations of degree five. And the three numbers you just used, 2 for an edge, 3 for a face and 5 for a vertex, are going to follow us all the way to E8.</div>
+  <div class="d mira"><span class="who">Mira</span>From a die.</div>
+  <div class="d theo"><span class="who">Theo</span>From a die. Roll it again. Still nobody cares about the 17.</div>
+
+  <p class="foot">— end of sample —</p>
+</div>
+</main>
+<script>
+const bar=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;bar.style.width=(100*h.scrollTop/(h.scrollHeight-h.clientHeight))+'%'},{passive:true});
+const root=document.documentElement;let saved=null;try{saved=localStorage.getItem('theme')}catch(e){}
+if(saved)root.dataset.theme=saved;
+document.getElementById('theme').onclick=()=>{const dark=root.dataset.theme? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}};
+</script>
+</body>
+</html>

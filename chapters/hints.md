@@ -25,3 +25,25 @@ If $g$ and $h$ give the same shuffle, then "$g$, then undo $h$" fixes every diag
 ::: hint h1-5
 One orbit is the two ends of the main axis (stabiliser of order $n$). The flip axes give $2n$ poles in two orbits of size $n$, each with stabiliser of order 2. Check: $(1 - \tfrac1n) + \tfrac12 + \tfrac12 = 2 - \tfrac{2}{2n}$. For odd $n$ each flip axis runs from a corner to the opposite edge midpoint, so the two orbits are "corner ends" and "edge ends". For even $n$ the flip axes run corner-to-corner or edge-to-edge, and those are the two orbits.
 :::
+
+## Chapter 2 · Surfaces
+
+::: hint h2-1
+Globe: $V = 1$, $E = 1$ (the equator is a single edge from the vertex back to itself), $F = 2$ (two hemispheres, both discs). $1 - 1 + 2 = 2$. Octahedron: $6 - 12 + 8 = 2$.
+:::
+
+::: hint h2-2
+Label the corners $0, \dots, 7$ and write down which corners each glued pair of edges identifies: each pair $x, x^{-1}$ matches start with start and end with end. Follow the identifications and you'll find a single class. Then $V = 1$, $E = 4$, $F = 1$. It also follows from the joining formula: $0 + 0 - 2$.
+:::
+
+::: hint h2-3
+A corner with 5 equilateral triangles has gap $360° - 300° = 60°$. A corner with 6 has gap 0. By Descartes, the gaps total $360° \times 2 = 720°$. So the number of 5-corners is $720/60 = 12$.
+:::
+
+::: hint h2-4
+A Möbius strip has $\chi = 0$ (from its square: $V = 2$, $E = 3$, $F = 1$). Sewing along a circle doesn't change $V - E$, so the result has $\chi = 0 + 0 = 0$. It contains a Möbius strip, so it is non-orientable. Non-orientable with $\chi = 0$: the Klein bottle.
+:::
+
+::: hint h2-5
+In the middle third, the left and right ends are still glued with a twist (the twist sends height $y$ to $1-y$, which keeps the middle third in place), and its top and bottom are free: a Möbius strip. For the rest, flip the bottom third over and lay it just above the top third, so that the twisted top–bottom gluing becomes an ordinary join: one rectangle. The left–right gluing now folds each side edge of this rectangle in half onto itself, like zipping up a bag. Zipping an edge of a disc like that still leaves a disc. Its remaining edge is exactly the Möbius strip's boundary circle.
+:::

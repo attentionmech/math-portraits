@@ -1,0 +1,91 @@
+<div class="widget" id="w-wrap">
+  <div class="wbar"><span class="wtitle">Playground · life in a glued square</span>
+    <button data-m="torus" aria-pressed="true">torus</button><button data-m="klein">Klein bottle</button>
+    <button data-m="rp2">projective plane</button><button data-play aria-pressed="true">moving</button><button data-reset>reset</button></div>
+  <canvas width="900" height="520" aria-label="A creature shaped like the letter F walking in a square whose edges are glued"></canvas>
+  <div class="wfoot" data-status>Click or drag inside the square to steer the F. Edges with the same colour are glued, matching the arrows.</div>
+</div>
+<script>
+(function () {
+  const W = document.getElementById('w-wrap'), cv = W.querySelector('canvas'), g = cv.getContext('2d');
+  const status = W.querySelector('[data-status]');
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+  let mode = 'torus', playing = true;
+  let x, y, th, m, trail, flips;
+  function reset() { x = 0.3; y = 0.35; th = 0.35; m = 1; trail = [[x, y]]; flips = 0; }
+  reset();
+  const F = [[-.6,-1],[-.6,1],[.7,1],[.7,.65],[-.15,.65],[-.15,.2],[.5,.2],[.5,-.15],[-.15,-.15],[-.15,-1]];
+  function geom() { const w = cv.width, h = cv.height, S = Math.min(h * 0.82, w * 0.6); return { S, x0: (w - S) / 2, y0: (h - S) / 2 }; }
+  function arrows(a, b, col, k, rev) {
+    if (rev) [a, b] = [b, a];
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, s = geom().S * 0.035;
+    for (let j = 0; j < k; j++) {
+      const off = (j - (k - 1) / 2) * s * 1.2, mx = (a[0] + b[0]) / 2 + ux * off, my = (a[1] + b[1]) / 2 + uy * off;
+      g.beginPath(); g.moveTo(mx + ux * s * .6, my + uy * s * .6);
+      g.lineTo(mx - ux * s * .6 - uy * s * .55, my - uy * s * .6 + ux * s * .55);
+      g.lineTo(mx - ux * s * .6 + uy * s * .55, my - uy * s * .6 - ux * s * .55); g.closePath(); g.fillStyle = col; g.fill();
+    }
+  }
+  function draw() {
+    const { S, x0, y0 } = geom(), P = (u, v) => [x0 + S * u, y0 + S * (1 - v)];
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.fillStyle = css('paper'); g.fillRect(x0, y0, S, S);
+    const coral = css('coral'), gold = css('gold'), ink = css('ink');
+    g.lineWidth = Math.max(3, S * 0.012);
+    const C = [P(0,0), P(1,0), P(1,1), P(0,1)];
+    // bottom & top: coral (single arrow); right & left: gold (double arrow)
+    const twistTB = mode === 'rp2', twistLR = mode !== 'torus';
+    g.strokeStyle = coral; g.beginPath(); g.moveTo(...C[0]); g.lineTo(...C[1]); g.moveTo(...C[3]); g.lineTo(...C[2]); g.stroke();
+    g.strokeStyle = gold; g.beginPath(); g.moveTo(...C[1]); g.lineTo(...C[2]); g.moveTo(...C[0]); g.lineTo(...C[3]); g.stroke();
+    arrows(C[0], C[1], coral, 1, false); arrows(C[3], C[2], coral, 1, twistTB);
+    arrows(C[1], C[2], gold, 2, false); arrows(C[0], C[3], gold, 2, twistLR);
+    // trail
+    g.strokeStyle = css('indigo'); g.lineWidth = 2; g.globalAlpha = 0.5; g.beginPath();
+    trail.forEach((p, i) => { if (!p) return; const q = P(...p); (i && trail[i - 1]) ? g.lineTo(...q) : g.moveTo(...q); });
+    g.stroke(); g.globalAlpha = 1;
+    // the creature
+    const r = S * 0.045, c = Math.cos(th), s = Math.sin(th), [cx, cy] = P(x, y);
+    g.beginPath();
+    F.forEach(([a, b], i) => { const u = a * r * m, v = b * r; // b along the heading, a to its right; m flips sides
+      const px = cx + (v * c + u * s), py = cy - (v * s - u * c); i ? g.lineTo(px, py) : g.moveTo(px, py); });
+    g.closePath(); g.fillStyle = m > 0 ? coral : css('teal'); g.fill(); g.strokeStyle = css('paper'); g.lineWidth = 1.5; g.stroke();
+    status.textContent = (flips ? `The F has come back mirrored ${flips} time${flips > 1 ? 's' : ''}` +
+      (m > 0 ? ', an even number, so it reads the right way round again.' : ': right now it is a mirror image.')
+      : (mode === 'torus' ? 'On the torus the F never comes back mirrored. Try the other two surfaces.'
+         : 'Steer the F across a twisted pair of edges (the arrows point opposite ways) and watch what comes back.'));
+  }
+  function step() {
+    const v = 0.0035; x += v * Math.cos(th); y += v * Math.sin(th);
+    let jumped = false;
+    if (x > 1 || x < 0) { x = (x + 1) % 1; jumped = true;
+      if (mode !== 'torus') { y = 1 - y; th = -th; m = -m; flips++; } }
+    if (y > 1 || y < 0) { y = (y + 1) % 1; jumped = true;
+      if (mode === 'rp2') { x = 1 - x; th = Math.PI - th; m = -m; flips++; } }
+    if (jumped) trail.push(null);
+    trail.push([x, y]); if (trail.length > 900) trail.shift();
+  }
+  function steer(e) {
+    const r = cv.getBoundingClientRect(), k = cv.width / r.width, { S, x0, y0 } = geom();
+    const u = ((e.clientX - r.left) * k - x0) / S, v = 1 - ((e.clientY - r.top) * k - y0) / S;
+    if (u < 0 || u > 1 || v < 0 || v > 1) return;
+    th = Math.atan2(v - y, u - x);
+  }
+  let down = false;
+  cv.addEventListener('pointerdown', e => { down = true; steer(e); });
+  cv.addEventListener('pointermove', e => { if (down) steer(e); });
+  addEventListener('pointerup', () => down = false);
+  W.querySelectorAll('button[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; reset();
+    W.querySelectorAll('button[data-m]').forEach(z => z.setAttribute('aria-pressed', z === b)); draw(); });
+  const pb = W.querySelector('[data-play]');
+  pb.onclick = () => { playing = !playing; pb.setAttribute('aria-pressed', playing); pb.textContent = playing ? 'moving' : 'paused'; };
+  W.querySelector('[data-reset]').onclick = () => { reset(); draw(); };
+  function fit() { const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.width * 0.56 * dpr); draw(); }
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { playing = false; pb.setAttribute('aria-pressed', false); pb.textContent = 'paused'; }
+  let visible = false;
+  new IntersectionObserver(es => visible = es[0].isIntersecting).observe(cv);
+  (function loop() { if (playing && visible) { step(); draw(); } requestAnimationFrame(loop); })();
+  addEventListener('resize', fit); document.addEventListener('themechange', draw); fit();
+})();
+</script>

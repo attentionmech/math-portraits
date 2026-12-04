@@ -32,16 +32,65 @@ def draw_solid(svg, cam, P, F, cx, cy, s, color="indigo", edge_sw=1.1, back_edge
                  stroke=edge_color if front_edges else None, sw=edge_sw, opacity=opacity)
     return vis
 
-def draw_mesh(svg, cam, tris, cx, cy, s, colors, sw=0.25, stroke=None):
-    """tris: list of (p0,p1,p2, colorname, normal). Painter's algorithm, front-facing only."""
+def draw_mesh(svg, cam, tris, cx, cy, s, colors, sw=0.25, stroke=None, cull=True, back=None):
+    """tris: list of (p0,p1,...,colorname, normal) polygons. Painter's algorithm.
+    cull=False draws both sides (for open or one-sided surfaces); back = colour used for the far side."""
     items = []
     for t in tris:
-        a, b, c_, col, n = t
-        if dot(n, cam.d) <= 0: continue
-        items.append((cam.depth(mean([a, b, c_])), t))
+        *pts, col, n = t
+        if dot(n, cam.d) <= 0:
+            if cull: continue
+            n = mul(n, -1)
+            if back: col = back
+        items.append((cam.depth(mean(pts)), (pts, col, n)))
     items.sort(key=lambda x: x[0])
-    for _, (a, b, c_, col, n) in items:
+    for _, (P3, col, n) in items:
         lam = round(dot(n, cam.light) * 25) / 25
         k = svg.cls_fill(shade(col, lam))
-        pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (cam.proj(p, cx, cy, s) for p in (a, b, c_)))
+        pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (cam.proj(p, cx, cy, s) for p in P3))
         svg.add(f'<polygon class="{k}" points="{pts}" stroke-width="{sw}" stroke-linejoin="round"/>')
+
+
+def param_mesh(f, u0, u1, nu, v0, v1, nv, color_fn):
+    """Quads of a parametric surface f(u,v)->(x,y,z). color_fn(i,j,u,v) -> palette name."""
+    quads = []
+    for i in range(nu):
+        for j in range(nv):
+            ua, ub = u0 + (u1 - u0) * i / nu, u0 + (u1 - u0) * (i + 1) / nu
+            va, vb = v0 + (v1 - v0) * j / nv, v0 + (v1 - v0) * (j + 1) / nv
+            P = [f(ua, va), f(ub, va), f(ub, vb), f(ua, vb)]
+            n = cross(sub(P[2], P[0]), sub(P[3], P[1]))
+            if norm(n) < 1e-12: continue
+            quads.append((*P, color_fn(i, j, (ua + ub) / 2, (va + vb) / 2), unit(n)))
+    return quads
+
+class Scene:
+    """Depth-sorted mix of shaded polygons, flat polygons and line segments (painter's algorithm)."""
+    def __init__(self, cam):
+        self.cam, self.items = cam, []
+    def poly(self, pts, col, n=None, two_sided=True, back=None, bias=0.0, stroke=None, sw=0.3):
+        if n is None: n = unit(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])))
+        if dot(n, self.cam.d) <= 0:
+            if not two_sided: return
+            n = mul(n, -1); col = back or col
+        self.items.append((self.cam.depth(mean(pts)) + bias, "poly", (pts, col, n, stroke, sw)))
+    def flat(self, pts, fill, bias=0.02, stroke=None, sw=1.0):
+        self.items.append((self.cam.depth(mean(pts)) + bias, "flat", (pts, fill, stroke, sw)))
+    def seg(self, p, q, stroke="ink", sw=1.5, bias=0.02, dash=None):
+        self.items.append((self.cam.depth(mean([p, q])) + bias, "seg", (p, q, stroke, sw, dash)))
+    def render(self, svg, cx, cy, s, quant=25):
+        P = lambda p: self.cam.proj(p, cx, cy, s)
+        for _, kind, d in sorted(self.items, key=lambda x: x[0]):
+            if kind == "poly":
+                pts, col, n, stroke, sw = d
+                lam = round(dot(n, self.cam.light) * quant) / quant
+                k = svg.cls_fill(shade(col, lam))
+                xy = " ".join(f"{x:.1f},{y:.1f}" for x, y in map(P, pts))
+                extra = f' style="stroke:var(--{stroke})"' if stroke else ""
+                svg.add(f'<polygon class="{k}" points="{xy}" stroke-width="{sw}" stroke-linejoin="round"{extra}/>')
+            elif kind == "flat":
+                pts, fill, stroke, sw = d
+                svg.poly(list(map(P, pts)), fill=fill, stroke=stroke, sw=sw)
+            else:
+                p, q, stroke, sw, dash = d
+                svg.line(*P(p), *P(q), stroke=stroke, sw=sw, dash=dash)

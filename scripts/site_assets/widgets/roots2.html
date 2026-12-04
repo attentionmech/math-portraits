@@ -1,0 +1,72 @@
+<div class="widget" id="w-roots">
+  <div class="wbar"><span class="wtitle">Playground · mirrors and simple roots</span>
+    <button data-s="A2" aria-pressed="true">A₂</button><button data-s="B2">B₂</button><button data-s="G2">G₂</button><button data-s="A1A1">A₁×A₁</button></div>
+  <canvas width="900" height="440" aria-label="A root system in the plane with its mirrors"></canvas>
+  <div class="wfoot" data-status>Drag in the picture to turn the dashed "dividing line". Roots on the blue side are positive, and the two red ones are the simple roots. Click any root to reflect the whole picture in its mirror.</div>
+</div>
+<script>
+(function () {
+  const W = document.getElementById('w-roots'), cv = W.querySelector('canvas'), g = cv.getContext('2d');
+  const status = W.querySelector('[data-status]');
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+  const deg = a => a * Math.PI / 180, pol = (r, a) => [r * Math.cos(deg(a)), r * Math.sin(deg(a))];
+  const SYS = {
+    A2: [0, 60, 120, 180, 240, 300].map(a => pol(1, a)),
+    B2: [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],
+    G2: [0, 60, 120, 180, 240, 300].map(a => pol(1, a)).concat([30, 90, 150, 210, 270, 330].map(a => pol(Math.sqrt(3), a))),
+    A1A1: [[1,0],[-1,0],[0,1],[0,-1]]
+  };
+  let name = 'A2', R = SYS.A2.map(v => v.slice()), theta = deg(80), anim = null, label = R.map((_, i) => i);
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+  function simple() {
+    const d = [Math.cos(theta), Math.sin(theta)], P = R.filter(r => dot(r, d) > 1e-9);
+    const S = P.filter(r => !P.some(a => P.some(b => Math.abs(a[0] + b[0] - r[0]) < 1e-9 && Math.abs(a[1] + b[1] - r[1]) < 1e-9)));
+    return [P, S];
+  }
+  function draw(F) {
+    const w = cv.width, h = cv.height, cx = w / 2, cy = h / 2, L = Math.max(...R.map(r => Math.hypot(...r))), s = h * 0.38 / L;
+    const Rd = F || R;
+    g.clearRect(0, 0, w, h);
+    g.setLineDash([4, 6]); g.strokeStyle = css('faint'); g.lineWidth = 1.2;
+    for (const r of R) { const n = [-r[1], r[0]], m = Math.hypot(...n); g.beginPath(); g.moveTo(cx - n[0] / m * h * .48, cy + n[1] / m * h * .48); g.lineTo(cx + n[0] / m * h * .48, cy - n[1] / m * h * .48); g.stroke(); }
+    const d = [Math.cos(theta), Math.sin(theta)], dl = [-d[1], d[0]];
+    g.strokeStyle = css('indigo'); g.globalAlpha = .5; g.lineWidth = 2; g.setLineDash([10, 6]);
+    g.beginPath(); g.moveTo(cx - dl[0] * w, cy + dl[1] * w); g.lineTo(cx + dl[0] * w, cy - dl[1] * w); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    const [P, S] = simple();
+    Rd.forEach((r, i) => { const orig = R[i]; const pos = P.includes(orig), sim = S.includes(orig);
+      g.strokeStyle = g.fillStyle = sim ? css('coral') : pos ? css('indigo') : css('muted'); g.lineWidth = sim ? 4 : 2.5;
+      const x = cx + s * r[0], y = cy - s * r[1]; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke();
+      g.beginPath(); g.arc(x, y, sim ? 8 : 6, 0, 7); g.fill(); });
+    if (S.length === 2 && !F) {
+      const a = Math.acos(dot(S[0], S[1]) / Math.hypot(...S[0]) / Math.hypot(...S[1])) * 180 / Math.PI;
+      status.textContent = `${P.length} positive roots out of ${R.length}. The two simple roots meet at ${a.toFixed(0)}°. ` +
+        ({ 90: 'No edge in the Dynkin diagram.', 120: 'A single edge.', 135: 'A double edge.', 150: 'A triple edge.' }[Math.round(a)] || '');
+    }
+  }
+  function reflect(i) {
+    const r = R[i], rr = dot(r, r), target = R.map(v => { const k = 2 * dot(v, r) / rr; return [v[0] - k * r[0], v[1] - k * r[1]]; });
+    const t0 = performance.now(), n = [-r[1], r[0]];
+    anim = true;
+    (function step(t) { const k = Math.min(1, (t - t0) / 900), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      // a reflection seen as a half-turn through the third dimension: squash the component along r
+      const F = R.map(v => { const a = dot(v, r) / rr; const c = Math.cos(Math.PI * e); return [v[0] - a * r[0] * (1 - c), v[1] - a * r[1] * (1 - c)]; });
+      draw(F);
+      if (k < 1) requestAnimationFrame(step); else { anim = null; const set = target; // the reflected set equals the old set
+        const same = set.every(v => R.some(u => Math.hypot(u[0] - v[0], u[1] - v[1]) < 1e-9));
+        draw(); status.textContent = same ? 'Reflected in the mirror of that root: every root landed on a root. The set is unchanged.' : ''; } })(t0);
+  }
+  function fit() { const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.width * 0.49 * dpr); draw(); }
+  let down = false, moved = false;
+  const pt = e => { const r = cv.getBoundingClientRect(), k = cv.width / r.width; return [(e.clientX - r.left) * k - cv.width / 2, cv.height / 2 - (e.clientY - r.top) * k]; };
+  cv.addEventListener('pointerdown', e => { down = true; moved = false; });
+  cv.addEventListener('pointermove', e => { if (!down || anim) return; moved = true; const [x, y] = pt(e); theta = Math.atan2(y, x); draw(); });
+  cv.addEventListener('pointerup', e => { down = false; if (moved || anim) return;
+    const [x, y] = pt(e), L = Math.max(...R.map(r => Math.hypot(...r))), s = cv.height * 0.38 / L;
+    let best = -1, bd = 1e9; R.forEach((r, i) => { const d = Math.hypot(r[0] * s - x, r[1] * s - y); if (d < bd) { bd = d; best = i; } });
+    if (bd < cv.height * 0.06) reflect(best); });
+  W.querySelectorAll('button[data-s]').forEach(b => b.onclick = () => { name = b.dataset.s; R = SYS[name].map(v => v.slice());
+    W.querySelectorAll('button[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+  addEventListener('resize', fit); document.addEventListener('themechange', () => draw()); fit();
+})();
+</script>

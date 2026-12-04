@@ -135,3 +135,25 @@ The face opposite a corner $v$ has outward normal pointing along $-v$. The angle
 ::: hint h6-5
 The neighbours are $\tfrac12(1 \pm i \pm j \pm k)$. Subtract the common $\tfrac12$ real part and they are $\tfrac12(\pm1, \pm1, \pm1)$ in the $i, j, k$ directions: the corners of a cube. A cube has 6 faces, and each face corresponds to one octahedral cell around the corner. Check: 24 cells with 6 corners each give $144 = 24 \times 6$ incidences.
 :::
+
+## Chapter 7 · Lattices and Root Systems
+
+::: hint h7-1
+With coins of radius $r$, the hexagon around each coin (half-way to each neighbour) has inradius $r$, so its area is $2\sqrt3\,r^2$. The coin fills $\pi r^2 / (2\sqrt3\,r^2) = \pi/(2\sqrt3) \approx 0.9069$ of it.
+:::
+
+::: hint h7-2
+$(1,1,0) - (1,0,1) = (0,1,-1)$, of length $\sqrt2$: touching. $(1,1,0) - (-1,1,0) = (2,0,0)$, of length 2: not touching. Each neighbour touches the 4 neighbours that share exactly one nonzero coordinate with it in the same position and sign. The twelve centres are the corners of a cuboctahedron.
+:::
+
+::: hint h7-3
+$\alpha\cdot\beta = 1 \cdot \sqrt3 \cdot \cos150° = -\tfrac32$. Then $2\frac{\beta\cdot\alpha}{\alpha\cdot\alpha} = -3$ and $2\frac{\alpha\cdot\beta}{\beta\cdot\beta} = -1$. Their product is $3 = 4 \cdot \tfrac34 = 4\cos^2 150°$.
+:::
+
+::: hint h7-4
+$\sum c_i^2 = 9 + 3(4 + 1) = 24$. The lines: three from the centre to a 2 ($3 \cdot 6 = 18$) and three from a 2 to a 1 ($3 \cdot 2 = 6$), total 24. So $2 \cdot 24 - 2 \cdot 24 = 0$.
+:::
+
+::: hint h7-5
+Take a dividing wall so that $e_i - e_j$ is positive exactly when $i < j$ (for example, use the direction $(n, n-1, \dots, 0)$). Then $e_i - e_j = (e_i - e_{i+1}) + (e_{i+1} - e_{i+2}) + \dots + (e_{j-1} - e_j)$. A consecutive difference can't be split into two positive roots, so those are the simple ones. There are $(n+1)n$ ordered pairs $i \ne j$.
+:::

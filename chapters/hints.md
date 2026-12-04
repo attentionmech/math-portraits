@@ -47,3 +47,25 @@ A Möbius strip has $\chi = 0$ (from its square: $V = 2$, $E = 3$, $F = 1$). Sew
 ::: hint h2-5
 In the middle third, the left and right ends are still glued with a twist (the twist sends height $y$ to $1-y$, which keeps the middle third in place), and its top and bottom are free: a Möbius strip. For the rest, flip the bottom third over and lay it just above the top third, so that the twisted top–bottom gluing becomes an ordinary join: one rectangle. The left–right gluing now folds each side edge of this rectangle in half onto itself, like zipping up a bag. Zipping an edge of a disc like that still leaves a disc. Its remaining edge is exactly the Möbius strip's boundary circle.
 :::
+
+## Chapter 3 · The Riemann Sphere
+
+::: hint h3-1
+$(1+2i)(3-i) = 3 - i + 6i - 2i^2 = 5 + 5i$. Its length is $\sqrt{50} = \sqrt5 \cdot \sqrt{10}$.
+:::
+
+::: hint h3-2
+The solutions have length 1 and angles 0°, 120°, 240°. Three arrows of length 1 at 120° to each other, placed tip to tail, form an equilateral triangle and return to the start, so their sum is 0. Algebra: $z^3 - 1 = (z - 1)(z^2 + z + 1)$, and $\omega \neq 1$, so $\omega^2 + \omega + 1 = 0$.
+:::
+
+::: hint h3-3
+For real $x$, the numbers $x - i$ and $x + i$ are mirror images in the real axis, so they have the same length, and the quotient has length 1. $0 \mapsto -1$, $i \mapsto 0$, $\infty \mapsto 1$. A point in the upper half is closer to $i$ than to $-i$, so the quotient has length less than 1: the upper half-plane goes inside the circle.
+:::
+
+::: hint h3-4
+$r^2 = 1/\varphi^2$, and $\varphi^2 = \varphi + 1$. So $Z = \dfrac{1 - \varphi^2}{1 + \varphi^2} = \dfrac{-\varphi}{\varphi + 2}$. Square it and use $\varphi^2 = \varphi + 1$ again to get $\varphi^2/(\varphi + 2)^2 = 1/5$. The angle from the south pole is $\arccos(1/\sqrt5) \approx 63.43°$.
+:::
+
+::: hint h3-5
+$R(A(z)) = \dfrac{-a/\bar z + b}{\bar b/\bar z + \bar a} = \dfrac{b\bar z - a}{\bar a \bar z + \bar b}$. For $A(R(z))$, take the conjugate of $R(z)$, which is $\dfrac{\bar a\bar z + \bar b}{-b\bar z + a}$, then apply $w \mapsto -1/w$. You get the same thing. For $z \mapsto 2z$: $A(2z) = -1/(2\bar z)$, but $2A(z) = -2/\bar z$. A rigid rotation must carry opposite points to opposite points, and a squeeze need not.
+:::

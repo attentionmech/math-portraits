@@ -83,6 +83,7 @@ h2.part::before{content:"";display:block;width:2.5rem;height:2px;margin:0 auto 1
 .note p{margin:.2rem 0 0}
 .note b{font-family:var(--sans);font-size:.64rem;letter-spacing:.15em;text-transform:uppercase;color:var(--plum);display:block;font-weight:600}
 @media (min-width:80rem){ .note{position:absolute;left:calc(100% + 2.5rem);width:15rem;margin-top:-1.2rem;padding-left:.9rem;border-left:1px solid var(--faint)} }
+@media (min-width:80rem){ .note.stay{position:static;width:auto;margin:1.4rem 0;padding:.8rem 1.05rem;border-left:2px solid var(--plum);background:var(--paper-2);border-radius:0 10px 10px 0} }
 @media (max-width:79.99rem){ .note{margin:1.4rem 0;padding:.8rem 1.05rem;border-left:2px solid var(--plum);background:var(--paper-2);border-radius:0 10px 10px 0} }
 
 /* ---------- compute card ---------- */

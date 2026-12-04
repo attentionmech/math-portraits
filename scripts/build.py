@@ -180,6 +180,9 @@ def chapter_page(meta, lines, written):
             k[0] += 1
             return f'<li id="ex-{n}-{k[0]}" data-n="{n}.{k[0]}">'
         return m.group(1) + re.sub(r"<li>", li, m.group(2)) + m.group(3)
+    # a margin note directly before a wide element would collide with it: keep it in the text column
+    body = re.sub(r'<aside class="note">((?:(?!</aside>).)*</aside>)(\s*(?:<figure|<div class="widget"|<div class="tablewrap"))',
+                  r'<aside class="note stay">\1\2', body, flags=re.S)
     body = re.sub(r'(<h2 id="try-it-yourself" class="endsec">.*?</h2>\s*<ol>)(.*?)(</ol>)', number_exercises, body, flags=re.S)
     toc = "".join(f'<li><a href="#{sid}">{inline(t)}</a></li>' for sid, t in ctx.sections)
     prev_ = next((c for c in reversed(written) if c[0] < n), None)

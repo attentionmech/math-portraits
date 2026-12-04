@@ -1,0 +1,112 @@
+<div class="widget" id="w-riemann">
+  <div class="wbar"><span class="wtitle">Playground · turn the sphere, watch the plane</span>
+    <button data-op="eps">z ↦ εz</button><button data-op="inv">z ↦ −1/z</button><button data-op="T">z ↦ T(z)</button>
+    <button data-op="rand">random turn</button><button data-op="reset">reset</button></div>
+  <canvas width="900" height="440" aria-label="A sphere tiled by the icosahedral pattern, and its stereographic image in the plane"></canvas>
+  <div class="wfoot" data-status>Drag the sphere to turn it. The plane on the right is its stereographic shadow. The three buttons are symmetries of the icosahedron: watch the pattern land exactly on itself.</div>
+</div>
+<script>
+(function () {
+  const W = document.getElementById('w-riemann'), cv = W.querySelector('canvas'), g = cv.getContext('2d');
+  const status = W.querySelector('[data-status]');
+  const phi = (1 + Math.sqrt(5)) / 2;
+  const toS = (x, y) => { const r2 = x * x + y * y; return [2 * x / (1 + r2), 2 * y / (1 + r2), (r2 - 1) / (r2 + 1)]; };
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const nrm = a => { const l = Math.hypot(...a); return a.map(x => x / l); };
+  const add = (...vs) => [0, 1, 2].map(i => vs.reduce((s, v) => s + v[i], 0));
+  const V = [[0, 0, -1], [0, 0, 1]];
+  for (let k = 0; k < 5; k++) { const a = 2 * Math.PI * k / 5;
+    V.push(toS(Math.cos(a) / phi, Math.sin(a) / phi)); V.push(toS(-phi * Math.cos(a), -phi * Math.sin(a))); }
+  let el = 9; for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) el = Math.min(el, 1 - dot(V[i], V[j]));
+  const isE = (i, j) => Math.abs(1 - dot(V[i], V[j]) - el) < 1e-6;
+  const Mid = [], Fc = [];
+  for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) if (isE(i, j)) {
+    Mid.push(nrm(add(V[i], V[j]))); for (let k = j + 1; k < 12; k++) if (isE(i, k) && isE(j, k)) Fc.push(nrm(add(V[i], V[j], V[k]))); }
+  const near = (P, S) => { let b = -9, bi = 0; for (let i = 0; i < S.length; i++) { const d = S[i][0] * P[0] + S[i][1] * P[1] + S[i][2] * P[2]; if (d > b) { b = d; bi = i; } } return [S[bi], b]; };
+  const det = (a, b, c) => a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+  // rotation state R (3x3); the pattern is rotated by R, so a screen point P shows pattern at R^T P
+  let R = [[1,0,0],[0,1,0],[0,0,1]];
+  const rot = (ax, t) => { const [x,y,z] = nrm(ax), c = Math.cos(t), s = Math.sin(t), C = 1 - c;
+    return [[c+x*x*C, x*y*C-z*s, x*z*C+y*s],[y*x*C+z*s, c+y*y*C, y*z*C-x*s],[z*x*C-y*s, z*y*C+x*s, c+z*z*C]]; };
+  const mm = (A,B) => A.map(r => [0,1,2].map(j => r[0]*B[0][j] + r[1]*B[1][j] + r[2]*B[2][j]));
+  const tap = (A, v) => [A[0][0]*v[0]+A[1][0]*v[1]+A[2][0]*v[2], A[0][1]*v[0]+A[1][1]*v[1]+A[2][1]*v[2], A[0][2]*v[0]+A[1][2]*v[1]+A[2][2]*v[2]];
+  const hex = h => { h = h.replace('#',''); return [0,2,4].map(i => parseInt(h.slice(i,i+2),16)); };
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+  let C1, C2, INK, PAPER;
+  function colours() { C1 = hex(css('teal') || '#2a7f87'); C2 = hex(css('gold') || '#c3922a'); INK = hex(css('ink') || '#1f2430'); PAPER = hex(css('paper-2') || '#f3eee2'); }
+  // view: sphere seen from slightly above the equator, looking along -y; plane is the equatorial plane
+  const VIEW = rot([1,0,0], -1.15);  // tilt so the south pole (z=0) faces us a little
+  let img, w, h;
+  function shadeAt(P, light) {
+    const Q = tap(R, P);
+    const [v, dv] = near(Q, V), [m, dm] = near(Q, Mid), [f, df] = near(Q, Fc);
+    const base = det(v, m, f) > 0 ? C1 : C2;
+    return base.map(x => Math.max(0, Math.min(255, x * light)));
+  }
+  function draw() {
+    w = cv.width; h = cv.height;
+    img = g.createImageData(w, h); const d = img.data;
+    const half = w / 2, rS = Math.min(half, h) * 0.42, cxS = half * 0.5, cy = h / 2;
+    const planeHalf = 3.0, sP = Math.min(half, h) * 0.46 / planeHalf * 1.0, cxP = half * 1.5;
+    const L = nrm([-0.4, 0.6, 0.7]);
+    for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+      const o = 4 * (py * w + px);
+      let col = PAPER;
+      if (px < half) {
+        const x = (px - cxS) / rS, y = (cy - py) / rS, r2 = x * x + y * y;
+        if (r2 <= 1) { const zc = Math.sqrt(1 - r2);
+          const Pv = [x, y, zc];                       // point on the sphere in view coordinates
+          const P = tap(VIEW, Pv);                      // back to world coordinates
+          const light = 0.55 + 0.45 * Math.max(0, dot(Pv, L)) + 0.05;
+          col = shadeAt(P, light); }
+      } else {
+        const x = (px - cxP) / sP, y = (cy - py) / sP;
+        if (Math.abs(x) <= planeHalf && Math.abs(y) <= planeHalf) col = shadeAt(toS(x, y), 1);
+      }
+      d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    // overlays: unit circle on the plane, poles on the sphere
+    g.strokeStyle = `rgb(${INK})`; g.globalAlpha = .55; g.setLineDash([5, 5]); g.lineWidth = Math.max(1, w / 700);
+    g.beginPath(); g.arc(cxP, cy, sP, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    g.fillStyle = `rgb(${INK})`; g.font = `italic ${Math.round(w / 55)}px Newsreader, Georgia, serif`; g.textAlign = 'center';
+    g.fillText('the sphere', cxS, h - h * 0.02); g.fillText('the plane  (|z| ≤ 3)', cxP, h - h * 0.02);
+  }
+  function fit() { const r = cv.getBoundingClientRect(), dpr = 1;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.width * 0.49 * dpr); colours(); draw(); }
+  // drag on the sphere half rotates the pattern
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!drag || anim) return;
+    const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = [e.clientX, e.clientY];
+    const a = Math.hypot(dx, dy); if (a < 1e-6) return;
+    const axisView = [dy, dx, 0], axis = tap(VIEW, axisView);
+    R = mm(R, rot(axis, -a * 0.008)); draw(); });
+  cv.addEventListener('pointerup', () => drag = null);
+  // symmetry buttons animate a rotation of the pattern; at the end it coincides with the start
+  const eps = 2 * Math.PI / 5;
+  const sinA = Math.sin(2 * Math.PI / 5), sinB = Math.sin(Math.PI / 5);
+  let anim = null;
+  function animate(axis, angle, label) {
+    const R0 = R, t0 = performance.now(), dur = 1400;
+    anim = true;
+    (function stepA(t) { const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      R = mm(R0, rot(axis, -angle * e)); draw();
+      if (k < 1) requestAnimationFrame(stepA); else { anim = null; status.textContent = label; } })(t0);
+  }
+  // axes in world coordinates (sphere coords: x, y horizontal, z up = infinity)
+  const ops = {
+    eps: () => animate([0, 0, 1], eps, 'z ↦ εz is a turn of 72° about the axis through 0 and ∞. The pattern lands exactly on itself.'),
+    inv: () => animate([0, 1, 0], Math.PI, 'z ↦ −1/z is a half-turn about the axis through i and −i. It swaps 0 and ∞, and the pattern lands on itself.'),
+    T: () => { // T is a half-turn; find its axis as the fixed point on the sphere: T(z) = (b - a z)/(b z + a)
+      // fixed points solve b z^2 + 2 a z - b = 0
+      const a = sinA, b = sinB, z = (-a + Math.sqrt(a * a + b * b)) / b;
+      animate(toS(z, 0), Math.PI, 'T(z) = (sin36° − sin72°·z)/(sin36°·z + sin72°) is a half-turn about an axis through two edge midpoints. Together with z ↦ εz it produces all 60 symmetries.'); },
+    rand: () => animate(nrm([Math.random() - .5, Math.random() - .5, Math.random() - .5]), 0.6 + Math.random() * 2,
+      'A random turn: the pattern moves to a new position. Only 60 turns, the icosahedron\'s symmetries, bring it back to itself.'),
+    reset: () => { R = [[1,0,0],[0,1,0],[0,0,1]]; draw(); status.textContent = 'Back to the start: 0 at the bottom of the sphere and the centre of the plane.'; }
+  };
+  W.querySelectorAll('button[data-op]').forEach(b => b.onclick = () => { if (!anim) ops[b.dataset.op](); });
+  addEventListener('resize', fit); document.addEventListener('themechange', () => { colours(); draw(); }); fit();
+})();
+</script>

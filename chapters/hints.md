@@ -157,3 +157,25 @@ $\sum c_i^2 = 9 + 3(4 + 1) = 24$. The lines: three from the centre to a 2 ($3 \c
 ::: hint h7-5
 Take a dividing wall so that $e_i - e_j$ is positive exactly when $i < j$ (for example, use the direction $(n, n-1, \dots, 0)$). Then $e_i - e_j = (e_i - e_{i+1}) + (e_{i+1} - e_{i+2}) + \dots + (e_{j-1} - e_j)$. A consecutive difference can't be split into two positive roots, so those are the simple ones. There are $(n+1)n$ ordered pairs $i \ne j$.
 :::
+
+## Chapter 8 · E8
+
+::: hint h8-1
+Choose the first seven signs freely, in $2^7 = 128$ ways. The eighth sign is then forced, to make the number of minus signs even.
+:::
+
+::: hint h8-2
+The sum is $(1, 1, 1, 1, 1, 1, 0, 0)$: whole numbers adding up to 6, which is even, so it is in $D_8 \subset E_8$. Its squared length is 6, so it is not a root (roots have squared length 2).
+:::
+
+::: hint h8-3
+For lattice vectors in $E_8$, $x \cdot \alpha$ is a whole number. Since $|x| = |\alpha| = \sqrt2$, we have $|x\cdot\alpha| \le 2$, with equality only when $x = \pm\alpha$. So otherwise $x \cdot \alpha \in \{-1, 0, 1\}$, which means angles of $120°$, $90°$ or $60°$.
+:::
+
+::: hint h8-4
+For example, the 6 has neighbours 5, 4 and 3, and $5 + 4 + 3 = 12 = 2 \times 6$. The end 2′ has the single neighbour 4, and $4 = 2 \times 2$. Squares: $1 + 4 + 9 + 16 + 25 + 36 + 16 + 4 + 9 = 120$.
+:::
+
+::: hint h8-5
+$\left(\tfrac{\sqrt2}{2}\right)^8 = \tfrac{1}{16}$, so each ball has volume $\frac{\pi^4}{24 \cdot 16} = \frac{\pi^4}{384}$. With one ball per unit volume, that is the density. $D_8$ has the same balls but one per 2 units of volume, so half the density.
+:::

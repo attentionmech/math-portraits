@@ -1,0 +1,81 @@
+<div class="widget" id="w-mandel">
+  <div class="wbar"><span class="wtitle">Playground · pick c, see its Julia set</span>
+    <button data-z="in">zoom in</button><button data-z="out">zoom out</button><button data-z="reset">whole set</button>
+    <button data-orbit aria-pressed="true">orbit of 0</button></div>
+  <canvas width="900" height="450" aria-label="The Mandelbrot set on the left and the Julia set of the chosen c on the right"></canvas>
+  <div class="wfoot" data-status>Click anywhere in the left picture to choose c. The right picture shows its Julia set, and the dots trace the orbit of 0.</div>
+</div>
+<script>
+(function () {
+  const W = document.getElementById('w-mandel'), cv = W.querySelector('canvas'), g = cv.getContext('2d');
+  const status = W.querySelector('[data-status]');
+  const STOPS = [[0, [251, 248, 241]], [0.10, [238, 228, 202]], [0.30, [214, 170, 80]], [0.52, [210, 96, 63]], [0.76, [61, 74, 143]], [1, [26, 30, 44]]];
+  const INSIDE = [22, 25, 36];
+  const pal = t => { t = Math.max(0, Math.min(1, t));
+    for (let i = 1; i < STOPS.length; i++) if (t <= STOPS[i][0]) { const [t0, a] = STOPS[i - 1], [t1, b] = STOPS[i], u = (t - t0) / (t1 - t0); return a.map((x, k) => x + (b[k] - x) * u); }
+    return STOPS[5][1]; };
+  let view = { x: -0.65, y: 0, hw: 1.6 }, c = { x: -0.12, y: 0.75 }, showOrbit = true;
+  let mImg = null;
+  function escape(zr, zi, cr, ci, maxi) {
+    let n = 0, r2 = zr * zr + zi * zi;
+    while (n < maxi && r2 < 65536) { const t = zr * zr - zi * zi + cr; zi = 2 * zr * zi + ci; zr = t; r2 = zr * zr + zi * zi; n++; }
+    return n >= maxi ? -1 : n + 1 - Math.log2(Math.log2(r2) / 2);
+  }
+  function panel(x0, w, h, fn) {
+    const im = g.createImageData(w, h), d = im.data;
+    for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+      const nu = fn(px, py), col = nu < 0 ? INSIDE : pal(Math.pow(nu / 70, 0.55)), o = 4 * (py * w + px);
+      d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
+    }
+    return im;
+  }
+  const maxIter = () => Math.min(3000, Math.round(250 + 120 * Math.log2(1.6 / view.hw + 1) ** 1.6));
+  function renderM() {
+    const h = cv.height, w = Math.floor(cv.width / 2) - 4, hh = view.hw * h / w, mi = maxIter();
+    mImg = panel(0, w, h, (px, py) => escape(0, 0, view.x - view.hw + (px + .5) / w * 2 * view.hw, view.y + hh - (py + .5) / h * 2 * hh, mi));
+  }
+  function draw() {
+    const h = cv.height, w = Math.floor(cv.width / 2) - 4, hh = view.hw * h / w;
+    g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, cv.width, cv.height);
+    g.putImageData(mImg, 0, 0);
+    const jw = 1.8, jh = jw * h / w;
+    g.putImageData(panel(0, w, h, (px, py) => escape(-jw + (px + .5) / w * 2 * jw, jh - (py + .5) / h * 2 * jh, c.x, c.y, 400)), cv.width - w, 0);
+    const toM = (x, y) => [(x - view.x + view.hw) / (2 * view.hw) * w, (view.y + hh - y) / (2 * hh) * h];
+    // orbit of 0 for the chosen c, drawn in the Mandelbrot panel's coordinates
+    let zr = 0, zi = 0, esc = false, n;
+    if (showOrbit) {
+      g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip();
+      g.strokeStyle = 'rgba(255,255,255,.8)'; g.fillStyle = '#fbf8f1'; g.lineWidth = 1.2; g.beginPath();
+      for (n = 0; n < 200; n++) { const [px, py] = toM(zr, zi); n ? g.lineTo(px, py) : g.moveTo(px, py);
+        const t = zr * zr - zi * zi + c.x; zi = 2 * zr * zi + c.y; zr = t; if (zr * zr + zi * zi > 4) { esc = true; break; } }
+      g.stroke(); zr = 0; zi = 0;
+      for (let k = 0; k < Math.min(n + 1, 200); k++) { const [px, py] = toM(zr, zi); g.beginPath(); g.arc(px, py, k ? 2.4 : 3.5, 0, 7); g.fill();
+        const t = zr * zr - zi * zi + c.x; zi = 2 * zr * zi + c.y; zr = t; }
+      g.restore();
+    } else { for (n = 0; n < 2000; n++) { const t = zr * zr - zi * zi + c.x; zi = 2 * zr * zi + c.y; zr = t; if (zr * zr + zi * zi > 4) { esc = true; break; } } }
+    const [mx, my] = toM(c.x, c.y);
+    g.strokeStyle = '#d2603f'; g.lineWidth = 2.5; g.beginPath(); g.arc(mx, my, 7, 0, 7); g.stroke();
+    g.fillStyle = 'rgba(31,36,48,.75)'; g.font = `${Math.round(cv.width / 70)}px Inter, Helvetica, sans-serif`; g.textAlign = 'left';
+    g.fillText('Mandelbrot set: choose c', 10, h - 10); g.fillText('Julia set of z² + c', cv.width - w + 10, h - 10);
+    const fmt = v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(4);
+    status.textContent = `c = ${fmt(c.x)} ${c.y < 0 ? '−' : '+'} ${Math.abs(c.y).toFixed(4)}i. ` +
+      (esc ? `The orbit of 0 escapes past 2 after ${n + 1} steps, so c is outside M and the Julia set is dust.`
+           : 'The orbit of 0 stays bounded (as far as we can compute), so c is in M and the Julia set is connected.');
+  }
+  function fit() { const r = cv.getBoundingClientRect();
+    cv.width = Math.round(r.width); cv.height = Math.round(r.width * 0.5); renderM(); draw(); }
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), k = cv.width / r.width, px = (e.clientX - r.left) * k, py = (e.clientY - r.top) * k;
+    const w = Math.floor(cv.width / 2) - 4, h = cv.height, hh = view.hw * h / w;
+    if (px > w) return;
+    c = { x: view.x - view.hw + px / w * 2 * view.hw, y: view.y + hh - py / h * 2 * hh }; draw(); });
+  W.querySelectorAll('button[data-z]').forEach(b => b.onclick = () => {
+    if (b.dataset.z === 'in') view = { x: c.x, y: c.y, hw: view.hw / 4 };
+    else if (b.dataset.z === 'out') view = { x: view.x, y: view.y, hw: Math.min(1.6, view.hw * 4) };
+    else view = { x: -0.65, y: 0, hw: 1.6 };
+    renderM(); draw(); });
+  const ob = W.querySelector('[data-orbit]');
+  ob.onclick = () => { showOrbit = !showOrbit; ob.setAttribute('aria-pressed', showOrbit); draw(); };
+  addEventListener('resize', fit); fit();
+})();
+</script>

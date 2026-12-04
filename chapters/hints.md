@@ -69,3 +69,25 @@ $r^2 = 1/\varphi^2$, and $\varphi^2 = \varphi + 1$. So $Z = \dfrac{1 - \varphi^2
 ::: hint h3-5
 $R(A(z)) = \dfrac{-a/\bar z + b}{\bar b/\bar z + \bar a} = \dfrac{b\bar z - a}{\bar a \bar z + \bar b}$. For $A(R(z))$, take the conjugate of $R(z)$, which is $\dfrac{\bar a\bar z + \bar b}{-b\bar z + a}$, then apply $w \mapsto -1/w$. You get the same thing. For $z \mapsto 2z$: $A(2z) = -1/(2\bar z)$, but $2A(z) = -2/\bar z$. A rigid rotation must carry opposite points to opposite points, and a squeeze need not.
 :::
+
+## Chapter 4 · The Mandelbrot Set
+
+::: hint h4-1
+$\beta$ is the larger solution of $\beta^2 + c = \beta$. If $|x| \le \beta$ then $x^2 + c \le \beta^2 + c = \beta$, and $x^2 + c \ge c$. So it is enough to show $c \ge -\beta$. For $c \ge -\tfrac12$ this is clear, since $\beta \ge \tfrac12$. For $-2 \le c < -\tfrac12$, square $\sqrt{1 - 4c} \ge -1 - 2c$ (both sides positive) to get $c(c + 2) \le 0$, which holds. Since 0 lies in $[-\beta, \beta]$, the whole orbit does.
+:::
+
+::: hint h4-2
+$c = -i$: $0, -i, -1 - i, i, -1 - i, i, \dots$, the mirror image of the orbit for $c = i$. In general $\overline{z^2 + c} = \bar z^2 + \bar c$, so the orbit for $\bar c$ is the mirror image of the orbit for $c$, and mirroring doesn't change lengths.
+:::
+
+::: hint h4-3
+Expand both sides: each equals $z^4 + 2cz^2 - z + c^2 + c$. The 2-cycle points are the roots of $z^2 + z + c + 1$, so $a + b = -1$ and $ab = c + 1$. Over two steps, small distances are multiplied by $2a \cdot 2b = 4(c + 1)$.
+:::
+
+::: hint h4-4
+$z_3 = (c^2 + c)^2 + c = c(c^3 + 2c^2 + c + 1)$. Writing $f(c) = c^3 + 2c^2 + c + 1$: $f(-1.76) \approx -0.017$ and $f(-1.75) \approx +0.016$, so there is a root in between. The other two roots are complex, about $-0.1226 \pm 0.7449i$, and complex roots come in mirror pairs, so there is only one real root.
+:::
+
+::: hint h4-5
+$(2\cos\theta)^2 - 2 = 4\cos^2\theta - 2 = 2\cos 2\theta$. So the dynamics on $[-2, 2]$ is "double the angle". After $n$ steps the angle is $2^n\theta$. Write $\theta/\pi$ in binary: each step shifts the binary digits one place. The orbit settles only if those digits eventually repeat, which happens for rational $\theta/\pi$, and almost every number has no such pattern. Points outside $[-2, 2]$ escape: try $x = 2\cosh t$.
+:::
